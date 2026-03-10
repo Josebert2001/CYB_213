@@ -1,0 +1,2155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CYB 213 — Cybercrime Laws & Countermeasures</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1f2d45;
+    --accent: #00e5ff;
+    --accent2: #7c3aed;
+    --accent3: #f59e0b;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --correct: #10b981;
+    --wrong: #ef4444;
+    --glow: 0 0 30px rgba(0,229,255,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* GRID BG */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* HEADER */
+  header {
+    position: relative;
+    z-index: 10;
+    padding: 48px 40px 32px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(0,229,255,0.04) 0%, transparent 100%);
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 8px;
+  }
+
+  .course-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    background: rgba(0,229,255,0.08);
+    border: 1px solid rgba(0,229,255,0.2);
+    padding: 4px 12px;
+    border-radius: 4px;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 4vw, 48px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  h1 span { color: var(--accent); }
+
+  .subtitle {
+    font-size: 14px;
+    color: var(--muted);
+    margin-top: 8px;
+    font-style: italic;
+  }
+
+  /* STATS BAR */
+  .stats-bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 14px 40px;
+    background: rgba(10, 14, 26, 0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .stat {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+  }
+
+  .stat-label { color: var(--muted); }
+  .stat-val { color: var(--accent); font-weight: 500; }
+  .stat-val.correct-color { color: var(--correct); }
+  .stat-val.wrong-color { color: var(--wrong); }
+
+  .progress-wrap {
+    flex: 1;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    max-width: 300px;
+    margin-left: auto;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 2px;
+    transition: width 0.5s ease;
+    width: 0%;
+  }
+
+  /* SECTION FILTERS */
+  .filters {
+    position: relative;
+    z-index: 10;
+    padding: 24px 40px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .filter-btn {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 8px 16px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .filter-btn:hover, .filter-btn.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(0,229,255,0.06);
+  }
+
+  /* MAIN */
+  main {
+    position: relative;
+    z-index: 10;
+    padding: 32px 40px;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  /* SECTION */
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 40px 0 20px;
+  }
+
+  .section-header:first-child { margin-top: 0; }
+
+  .section-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent3);
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .section-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* QUESTION CARD */
+  .q-card {
+    margin-bottom: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    overflow: hidden;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    animation: fadeIn 0.4s ease forwards;
+    opacity: 0;
+  }
+
+  @keyframes fadeIn {
+    to { opacity: 1; transform: translateY(0); }
+    from { opacity: 0; transform: translateY(8px); }
+  }
+
+  .q-card:hover { border-color: var(--accent2); box-shadow: var(--glow); }
+  .q-card.answered-correct { border-color: rgba(16,185,129,0.4); }
+  .q-card.answered-wrong { border-color: rgba(239,68,68,0.3); }
+
+  .q-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 20px 24px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .q-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--accent2);
+    background: rgba(124,58,237,0.1);
+    border: 1px solid rgba(124,58,237,0.2);
+    padding: 3px 8px;
+    border-radius: 3px;
+    min-width: 48px;
+    text-align: center;
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+
+  .q-text {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.6;
+    flex: 1;
+  }
+
+  .q-toggle {
+    font-size: 18px;
+    color: var(--muted);
+    transition: transform 0.3s;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .q-card.open .q-toggle { transform: rotate(180deg); color: var(--accent); }
+
+  /* ANSWER AREA */
+  .q-answer {
+    display: none;
+    border-top: 1px solid var(--border);
+    background: var(--surface2);
+  }
+
+  .q-card.open .q-answer { display: block; }
+
+  .answer-content {
+    padding: 24px;
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--text);
+  }
+
+  .answer-content strong {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .answer-content .point {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+    padding: 10px 14px;
+    background: rgba(0,0,0,0.2);
+    border-left: 3px solid var(--accent2);
+    border-radius: 0 4px 4px 0;
+  }
+
+  .answer-content .point-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--accent2);
+    font-weight: 500;
+    min-width: 20px;
+    margin-top: 2px;
+  }
+
+  .answer-content p { margin-bottom: 12px; }
+  .answer-content p:last-child { margin-bottom: 0; }
+
+  /* SELF-TEST SECTION */
+  .self-test {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px dashed var(--border);
+  }
+
+  .self-test-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .self-test-btns {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .btn-know {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    padding: 8px 18px;
+    border-radius: 4px;
+    cursor: pointer;
+    border: 1px solid;
+    transition: all 0.2s;
+    font-weight: 500;
+  }
+
+  .btn-know.yes {
+    border-color: var(--correct);
+    color: var(--correct);
+    background: transparent;
+  }
+
+  .btn-know.yes:hover, .btn-know.yes.active {
+    background: var(--correct);
+    color: #000;
+  }
+
+  .btn-know.no {
+    border-color: var(--wrong);
+    color: var(--wrong);
+    background: transparent;
+  }
+
+  .btn-know.no:hover, .btn-know.no.active {
+    background: var(--wrong);
+    color: #fff;
+  }
+
+  .btn-know.review {
+    border-color: var(--accent3);
+    color: var(--accent3);
+    background: transparent;
+  }
+
+  .btn-know.review:hover, .btn-know.review.active {
+    background: var(--accent3);
+    color: #000;
+  }
+
+  /* SHUFFLE BTN */
+  .action-bar {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+  }
+
+  .btn-action {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    padding: 10px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    background: transparent;
+    transition: all 0.2s;
+  }
+
+  .btn-action:hover {
+    background: var(--accent);
+    color: #000;
+    font-weight: 600;
+  }
+
+  .btn-action.secondary {
+    border-color: var(--muted);
+    color: var(--muted);
+  }
+
+  .btn-action.secondary:hover {
+    background: var(--muted);
+    color: var(--bg);
+  }
+
+  /* SCORE TOAST */
+  #toast {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    z-index: 999;
+    padding: 14px 22px;
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--accent);
+    box-shadow: 0 0 40px rgba(0,229,255,0.2);
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.3s ease;
+  }
+
+  #toast.show {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  /* HIDDEN CLASS */
+  .hidden { display: none !important; }
+
+  /* ── RESPONSIVE ── */
+
+  /* Tablet / small desktop */
+  @media (max-width: 768px) {
+    header { padding: 36px 24px 24px; }
+    .stats-bar { padding: 12px 24px; gap: 16px; flex-wrap: wrap; }
+    .filters { padding: 20px 24px; }
+    main { padding: 24px 24px; }
+    .progress-wrap { max-width: 200px; }
+  }
+
+  /* Phone */
+  @media (max-width: 600px) {
+    header { padding: 28px 16px 20px; }
+    h1 { font-size: 24px; }
+    .subtitle { font-size: 13px; }
+
+    /* Stats bar — wrap into grid on small screens */
+    .stats-bar {
+      padding: 12px 16px;
+      gap: 8px 16px;
+      flex-wrap: wrap;
+    }
+    .progress-wrap {
+      max-width: none;
+      width: 100%;
+      flex-basis: 100%;
+      order: 10;
+      margin-left: 0;
+      height: 5px;
+      margin-top: 4px;
+    }
+
+    /* Filters — horizontal scroll instead of wrapping off-screen */
+    .filters {
+      padding: 14px 16px;
+      gap: 8px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;          /* Firefox */
+    }
+    .filters::-webkit-scrollbar { display: none; }  /* Chrome/Safari */
+    .filter-btn {
+      flex-shrink: 0;
+      padding: 7px 12px;
+      font-size: 10px;
+    }
+
+    /* Main */
+    main { padding: 20px 16px; }
+
+    /* Action bar — full-width stacking */
+    .action-bar {
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    .action-bar .btn-action {
+      flex: 1 1 auto;
+      text-align: center;
+      padding: 10px 12px;
+      font-size: 11px;
+    }
+
+    /* Section headers */
+    .section-header { gap: 10px; margin: 28px 0 14px; }
+    .section-title { font-size: 15px; }
+    .section-line { display: none; }
+
+    /* Question cards */
+    .q-header { padding: 14px 14px; gap: 10px; }
+    .q-num { font-size: 10px; padding: 3px 6px; min-width: 40px; }
+    .q-text { font-size: 13px; }
+    .q-toggle { font-size: 16px; }
+
+    .answer-content { padding: 16px 14px; font-size: 13px; }
+    .answer-content .point { padding: 8px 10px; gap: 8px; }
+
+    /* Self-test buttons */
+    .self-test-btns { gap: 8px; }
+    .btn-know { padding: 7px 14px; font-size: 11px; }
+
+    /* Toast */
+    #toast {
+      left: 16px;
+      right: 16px;
+      bottom: 16px;
+      text-align: center;
+    }
+  }
+
+  /* Very small phones (≤ 380px) */
+  @media (max-width: 380px) {
+    header { padding: 20px 12px 16px; }
+    h1 { font-size: 20px; }
+    .stats-bar { padding: 10px 12px; }
+    .filters { padding: 12px 12px; }
+    main { padding: 16px 12px; }
+    .q-header { padding: 12px 10px; }
+    .answer-content { padding: 14px 10px; }
+
+    /* Stack self-test buttons vertically */
+    .self-test-btns { flex-direction: column; }
+    .btn-know { width: 100%; text-align: center; }
+
+    /* Stack action buttons vertically */
+    .action-bar { flex-direction: column; }
+    .action-bar .btn-action { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <span class="course-tag">CYB 213</span>
+    <span class="course-tag" style="border-color:rgba(124,58,237,0.3);color:var(--accent2);background:rgba(124,58,237,0.08)">University of Uyo</span>
+  </div>
+  <h1>Cybercrime Laws &amp;<br><span>Countermeasures</span></h1>
+  <p class="subtitle">30 Theoretical Essay Questions — Interactive Study Guide</p>
+</header>
+
+<div class="stats-bar">
+  <div class="stat"><span class="stat-label">Total</span> <span class="stat-val" id="stat-total">50</span></div>
+  <div class="stat"><span class="stat-label">Known</span> <span class="stat-val correct-color" id="stat-known">0</span></div>
+  <div class="stat"><span class="stat-label">Review</span> <span class="stat-val" style="color:var(--accent3)" id="stat-review">0</span></div>
+  <div class="stat"><span class="stat-label">Unsure</span> <span class="stat-val wrong-color" id="stat-unsure">0</span></div>
+  <div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+</div>
+
+<div class="filters">
+  <button class="filter-btn active" onclick="filterSection('all',this)">All (50)</button>
+  <button class="filter-btn" onclick="filterSection('A',this)">Section A — Definitions</button>
+  <button class="filter-btn" onclick="filterSection('B',this)">Section B — Threats</button>
+  <button class="filter-btn" onclick="filterSection('C',this)">Section C — Defence & NCI</button>
+  <button class="filter-btn" onclick="filterSection('D',this)">Section D — Investigation</button>
+  <button class="filter-btn" onclick="filterSection('E',this)">Section E — Evidence & Law</button>
+  <button class="filter-btn" onclick="filterSection('F',this)">Section F — Cyber Terrorism</button>
+  <button class="filter-btn" onclick="filterSection('G',this)">Section G — Countermeasures</button>
+  <button class="filter-btn" onclick="filterSection('review',this)">⚑ Needs Review</button>
+</div>
+
+<main id="main-content">
+
+  <div class="action-bar">
+    <button class="btn-action" onclick="expandAll()">Expand All</button>
+    <button class="btn-action secondary" onclick="collapseAll()">Collapse All</button>
+    <button class="btn-action secondary" onclick="resetScores()">Reset Progress</button>
+  </div>
+
+  <!-- SECTION A -->
+  <div class="section-header" data-section="A">
+    <span class="section-label">Section A</span>
+    <span class="section-title">Cybercrime — Definitions, Causes &amp; Types</span>
+    <div class="section-line"></div>
+  </div>
+
+  <!-- Q1 -->
+  <div class="q-card" data-section="A" data-q="1" style="animation-delay:0.05s">
+    <div class="q-header" onclick="toggleCard(this)">
+      <span class="q-num">Q 01</span>
+      <span class="q-text">Define cybercrime and explain TWO ways it can be classified based on the role of the computer.</span>
+      <span class="q-toggle">▾</span>
+    </div>
+    <div class="q-answer">
+      <div class="answer-content">
+        <p><strong>Definition:</strong> Cybercrime is any illegal activity that involves a computer, computer network, or digital devices. It is also defined as the illegal usage of any communication device to commit or facilitate an illegal act, and as a type of crime that targets or uses a computer or a group of computers under one network.</p>
+        <p>Activities include theft, fraud, extortion, and disruption.</p>
+        <p><strong>TWO Classifications based on computer role:</strong></p>
+        <div class="point"><span class="point-num">1.</span><span><strong>Computer/Network as a Tool:</strong> Here, the computer is used as an instrument to commit a crime against another person or property. Examples include copyright infringement (piracy) and spamming — the computer enables the crime but is not the direct victim.</span></div>
+        <div class="point"><span class="point-num">2.</span><span><strong>Computer/Network as a Target:</strong> Here, the computer system itself is the victim of the attack. Examples include Denial of Service (DoS) attacks and malware infections — the attacker directly aims at compromising or disabling the system.</span></div>
+        <div class="self-test">
+          <div class="self-test-label">// Self-Assessment</div>
+          <div class="self-test-btns">
+            <button class="btn-know yes" onclick="markCard(this,'known')">✓ I Know This</button>
+            <button class="btn-know review" onclick="markCard(this,'review')">⚑ Need Review</button>
+            <button class="btn-know no" onclick="markCard(this,'unsure')">✗ Unsure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="q-card" data-section="A" data-q="2" style="animation-delay:0.08s">
+    <div class="q-header" onclick="toggleCard(this)">
+      <span class="q-num">Q 02</span>
+      <span class="q-text">Identify and explain FOUR causes of cybercrime in Nigeria.</span>
+      <span class="q-toggle">▾</span>
+    </div>
+    <div class="q-answer">
+      <div class="answer-content">
+        <div class="point"><span class="point-num">1.</span><span><strong>Unemployment:</strong> High unemployment rates push young people towards cybercrime as a quick means of financial survival, especially in urban areas with limited job opportunities.</span></div>
+        <div class="point"><span class="point-num">2.</span><span><strong>Desire for Wealth:</strong> The pursuit of quick financial gain and materialism motivates individuals to engage in fraudulent online activities, internet scams (e.g., "Yahoo Yahoo"), and identity theft.</span></div>
+        <div class="point"><span class="point-num">3.</span><span><strong>Lack of Strong Cybercrime Laws:</strong> Before the Cybercrimes Act 2015, Nigeria lacked adequate legislation to prosecute cybercriminals effectively. Even today, enforcement gaps allow many offenders to operate with impunity.</span></div>
+        <div class="point"><span class="point-num">4.</span><span><strong>Inadequate Security Measures:</strong> Many Nigerian organizations and individuals fail to implement basic cybersecurity practices such as firewalls, strong passwords, or anti-malware tools, leaving systems vulnerable to attacks and exploitation.</span></div>
+        <div class="self-test">
+          <div class="self-test-label">// Self-Assessment</div>
+          <div class="self-test-btns">
+            <button class="btn-know yes" onclick="markCard(this,'known')">✓ I Know This</button>
+            <button class="btn-know review" onclick="markCard(this,'review')">⚑ Need Review</button>
+            <button class="btn-know no" onclick="markCard(this,'unsure')">✗ Unsure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="q-card" data-section="A" data-q="3" style="animation-delay:0.1s">
+    <div class="q-header" onclick="toggleCard(this)">
+      <span class="q-num">Q 03</span>
+      <span class="q-text">Distinguish between: (a) Political/ideological reasoning (b) Thrill-seeking (c) State-sponsored attacks as motivations for cybercrime.</span>
+      <span class="q-toggle">▾</span>
+    </div>
+    <div class="q-answer">
+      <div class="answer-content">
+        <div class="point"><span class="point-num">a.</span><span><strong>Political/Ideological Reasoning:</strong> Attackers are driven by political beliefs, protest movements, or ideological agendas. Examples include hacktivists targeting government websites or defacing portals to spread a message. The goal is disruption or publicity for a cause, not financial gain.</span></div>
+        <div class="point"><span class="point-num">b.</span><span><strong>Thrill-Seeking:</strong> Some cybercriminals are motivated by curiosity, excitement, or the challenge of bypassing security systems. They are often young, skilled individuals who hack for the intellectual satisfaction ("the thrill") without necessarily seeking financial reward or causing large-scale damage.</span></div>
+        <div class="point"><span class="point-num">c.</span><span><strong>State-Sponsored Attacks:</strong> These are coordinated attacks where nations or governments fund and direct cybercriminals to attack the computer systems of other countries. Goals include stealing classified information, disrupting enemy operations, or gaining a competitive advantage in political, military, or economic matters.</span></div>
+        <div class="self-test">
+          <div class="self-test-label">// Self-Assessment</div>
+          <div class="self-test-btns">
+            <button class="btn-know yes" onclick="markCard(this,'known')">✓ I Know This</button>
+            <button class="btn-know review" onclick="markCard(this,'review')">⚑ Need Review</button>
+            <button class="btn-know no" onclick="markCard(this,'unsure')">✗ Unsure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="q-card" data-section="A" data-q="4" style="animation-delay:0.12s">
+    <div class="q-header" onclick="toggleCard(this)">
+      <span class="q-num">Q 04</span>
+      <span class="q-text">List and briefly explain any SIX types of cybercrime identified in CYB 213.</span>
+      <span class="q-toggle">▾</span>
+    </div>
+    <div class="q-answer">
+      <div class="answer-content">
+        <div class="point"><span class="point-num">1.</span><span><strong>Hacking (Cyber Trespassing):</strong> Unauthorized access into computer systems or networks to steal, modify, or destroy data.</span></div>
+        <div class="point"><span class="point-num">2.</span><span><strong>Phishing (Cyber Contraband):</strong> Sending deceptive emails or creating fake websites to trick individuals into revealing personal or financial information.</span></div>
+        <div class="point"><span class="point-num">3.</span><span><strong>Identity Theft (Cyber Terrorism):</strong> Stealing someone's personal information to impersonate them, access accounts, or commit fraud.</span></div>
+        <div class="point"><span class="point-num">4.</span><span><strong>Malware (Cyber Laundering):</strong> Deploying malicious software (viruses, worms, ransomware) to damage or gain unauthorized access to systems.</span></div>
+        <div class="point"><span class="point-num">5.</span><span><strong>Denial of Service (DoS) Attack:</strong> Flooding a server or network with traffic to make it unavailable to legitimate users.</span></div>
+        <div class="point"><span class="point-num">6.</span><span><strong>Software Piracy (Cyber Theft):</strong> Illegally copying, distributing, or using software without proper authorization or licensing.</span></div>
+        <div class="self-test">
+          <div class="self-test-label">// Self-Assessment</div>
+          <div class="self-test-btns">
+            <button class="btn-know yes" onclick="markCard(this,'known')">✓ I Know This</button>
+            <button class="btn-know review" onclick="markCard(this,'review')">⚑ Need Review</button>
+            <button class="btn-know no" onclick="markCard(this,'unsure')">✗ Unsure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q5 -->
+  <div class="q-card" data-section="A" data-q="5" style="animation-delay:0.14s">
+    <div class="q-header" onclick="toggleCard(this)">
+      <span class="q-num">Q 05</span>
+      <span class="q-text">Explain the THREE categories of cybercrime and give one example of each.</span>
+      <span class="q-toggle">▾</span>
+    </div>
+    <div class="q-answer">
+      <div class="answer-content">
+        <div class="point"><span class="point-num">1.</span><span><strong>Property:</strong> Crimes that involve theft or damage to digital or financial property. Example: Credit card fraud, where an attacker steals banking credentials to drain a victim's account.</span></div>
+        <div class="point"><span class="point-num">2.</span><span><strong>Individual:</strong> Crimes directed at specific persons. Example: Cyberstalking — using social media or messaging platforms to harass or threaten a particular individual.</span></div>
+        <div class="point"><span class="point-num">3.</span><span><strong>Government:</strong> Crimes targeting government systems, classified data, or national infrastructure. Example: Cyber espionage — foreign agents hacking government servers to steal classified national security documents.</span></div>
+        <div class="self-test">
+          <div class="self-test-label">// Self-Assessment</div>
+          <div class="self-test-btns">
+            <button class="btn-know yes" onclick="markCard(this,'known')">✓ I Know This</button>
+            <button class="btn-know review" onclick="markCard(this,'review')">⚑ Need Review</button>
+            <button class="btn-know no" onclick="markCard(this,'unsure')">✗ Unsure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q6 -->
+  <div class="q-card" data-section="A" data-q="6" style="animation-delay:0.16s">
+    <div class="q-header" onclick="toggleCard(this)">
+      <span class="q-num">Q 06</span>
+      <span class="q-text">What are system targets in cybercrime? Describe how a Virus, Worm, and Trojan Horse each target a system differently.</span>
+      <span class="q-toggle">▾</span>
+    </div>
+    <div class="q-answer">
+      <div class="answer-content">
+        <p><strong>System Targets</strong> refer to computer systems, networks, or digital devices that cybercriminals attempt to compromise, disrupt, or destroy using malicious programs.</p>
+        <div class="point"><span class="point-num">Virus</span><span>Attaches itself to legitimate programs or files. It requires a host file and needs the victim to execute the infected file before it activates. It then replicates and spreads through other files. Spreads via USB drives, email attachments, and file downloads.</span></div>
+        <div class="point"><span class="point-num">Worm</span><span>A self-replicating malware that spreads across networks without user interaction. Unlike a virus, it does not need a host file. It consumes bandwidth as it spreads, can overload infected systems, and may also modify or delete data or drop other malware.</span></div>
+        <div class="point"><span class="point-num">Trojan Horse</span><span>Disguises itself as legitimate software but carries a hidden malicious payload. It does not self-replicate like a virus or worm. Instead, it deceives users into installing it, after which it can create backdoors, steal data, or enable remote access.</span></div>
+        <div class="self-test">
+          <div class="self-test-label">// Self-Assessment</div>
+          <div class="self-test-btns">
+            <button class="btn-know yes" onclick="markCard(this,'known')">✓ I Know This</button>
+            <button class="btn-know review" onclick="markCard(this,'review')">⚑ Need Review</button>
+            <button class="btn-know no" onclick="markCard(this,'unsure')">✗ Unsure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q7 -->
+  <div class="q-card" data-section="A" data-q="7" style="animation-delay:0.18s">
+    <div class="q-header" onclick="toggleCard(this)">
+      <span class="q-num">Q 07</span>
+      <span class="q-text">Differentiate between 'Computer/Network as a tool' and 'Computer/Network as a target' with relevant examples.</span>
+      <span class="q-toggle">▾</span>
+    </div>
+    <div class="q-answer">
+      <div class="answer-content">
+        <div class="point"><span class="point-num">Tool</span><span><strong>Computer/Network as a Tool:</strong> The computer is used as a means to carry out crimes against other people, organizations, or systems. The computer facilitates the crime but is not the victim. Examples: Spamming (sending mass unsolicited emails), copyright infringement, online fraud, and phishing attacks. The real victims are people or businesses, not the computer itself.</span></div>
+        <div class="point"><span class="point-num">Target</span><span><strong>Computer/Network as a Target:</strong> The computer or network is the direct victim of the attack. The attacker aims to damage, disable, or gain unauthorized access to the system itself. Examples: DoS attacks (flooding a server to crash it), malware infections, ransomware attacks, and data breaches. The system's confidentiality, integrity, or availability is compromised.</span></div>
+        <div class="self-test">
+          <div class="self-test-label">// Self-Assessment</div>
+          <div class="self-test-btns">
+            <button class="btn-know yes" onclick="markCard(this,'known')">✓ I Know This</button>
+            <button class="btn-know review" onclick="markCard(this,'review')">⚑ Need Review</button>
+            <button class="btn-know no" onclick="markCard(this,'unsure')">✗ Unsure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION B -->
+  <div class="section-header" data-section="B">
+    <span class="section-label">Section B</span>
+    <span class="section-title">Cybersecurity Threats</span>
+    <div class="section-line"></div>
+  </div>
+
+  <!-- Q8 -->
+  <div class="q-card" data-section="B" data-q="8" style="animation-delay:0.05s">
+    <div class="q-header" onclick="toggleCard(this)">
+      <span class="q-num">Q 08</span>
+      <span class="q-text">Explain any FIVE of the fifteen cybersecurity threats listed in CYB 213, highlighting how each poses a risk.</span>
+      <span class="q-toggle">▾</span>
+    </div>
+    <div class="q-answer">
+      <div class="answer-content">
+        <div class="point"><span class="point-num">1.</span><span><strong>Ransomware Attacks:</strong> Malware that encrypts victim data and demands payment for the decryption key. Poses severe financial and operational risk to businesses and hospitals.</span></div>
+        <div class="point"><span class="point-num">2.</span><span><strong>IoT Vulnerabilities:</strong> Internet of Things devices often lack strong security, making them easy entry points for attackers into larger networks.</span></div>
+        <div class="point"><span class="point-num">3.</span><span><strong>Social Engineering &amp; Phishing:</strong> Manipulating users psychologically to divulge credentials or click malicious links, leading to data breaches.</span></div>
+        <div class="point"><span class="point-num">4.</span><span><strong>Advanced Persistent Threats (APTs):</strong> Long-term, stealthy attacks by sophisticated actors targeting government or corporate networks to steal data over extended periods.</span></div>
+        <div class="point"><span class="point-num">5.</span><span><strong>Zero-Day Exploits:</strong> Attacks targeting unknown software vulnerabilities before developers can patch them. No defense exists at time of attack, making them extremely dangerous.</span></div>
+        <div class="self-test">
+          <div class="self-test-label">// Self-Assessment</div>
+          <div class="self-test-btns">
+            <button class="btn-know yes" onclick="markCard(this,'known')">✓ I Know This</button>
+            <button class="btn-know review" onclick="markCard(this,'review')">⚑ Need Review</button>
+            <button class="btn-know no" onclick="markCard(this,'unsure')">✗ Unsure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q9 -->
+  <div class="q-card" data-section="B" data-q="9" style="animation-delay:0.08s">
+    <div class="q-header" onclick="toggleCard(this)">
+      <span class="q-num">Q 09</span>
+      <span class="q-text">Compare and contrast Ransomware, Botnets, and Computer Viruses as types of malware attacks.</span>
+      <span class="q-toggle">▾</span>
+    </div>
+    <div class="q-answer">
+      <div class="answer-content">
+        <div class="point"><span class="point-num">Ransomware</span><span>Encrypts the victim's personal data until a ransom is paid. Spread through social media, phishing emails with malicious attachments, or software vulnerabilities like unpatched RDP. Primary motive is financial gain. Does not typically self-replicate.</span></div>
+        <div class="point"><span class="point-num">Botnet</span><span>Programs that infiltrate computers and create a network of compromised ("zombie") devices controlled by a central server. Used to launch large-scale DDoS attacks, send spam, or distribute malware. Individual machines may show no obvious symptoms.</span></div>
+        <div class="point"><span class="point-num">Virus</span><span>Attaches to legitimate files and requires user action (executing the file) to spread. Spreads through USB drives, file downloads, and email. Duplicates itself across programs. A crucial aspect is that it needs a victim to run its code — the host must be active.</span></div>
+        <p><strong>Key Contrast:</strong> Ransomware is financially motivated and causes immediate visible damage; Botnets are silent and used for coordinated large-scale attacks; Viruses require human interaction to spread and infect files.</p>
+        <div class="self-test">
+          <div class="self-test-label">// Self-Assessment</div>
+          <div class="self-test-btns">
+            <button class="btn-know yes" onclick="markCard(this,'known')">✓ I Know This</button>
+            <button class="btn-know review" onclick="markCard(this,'review')">⚑ Need Review</button>
+            <button class="btn-know no" onclick="markCard(this,'unsure')">✗ Unsure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q10 -->
+  <div class="q-card" data-section="B" data-q="10" style="animation-delay:0.1s">
+    <div class="q-header" onclick="toggleCard(this)">
+      <span class="q-num">Q 10</span>
+      <span class="q-text">Explain the THREE types of ransomware: Double Extortion, Crypto Ransomware, and Locker Ransomware. Which is most dangerous to businesses?</span>
+      <span class="q-toggle">▾</span>
+    </div>
+    <div class="q-answer">
+      <div class="answer-content">
+        <div class="point"><span class="point-num">1.</span><span><strong>Double Extortion Ransomware:</strong> Combines data encryption with the threat of data theft. Attackers encrypt files AND threaten to publicly release sensitive stolen data if the ransom is not paid. Mostly targets businesses — publication of sensitive data can cause serious financial and reputational damage.</span></div>
+        <div class="point"><span class="point-num">2.</span><span><strong>Crypto Ransomware:</strong> Works by encrypting the victim's files and then demanding a ransom payment in exchange for the decryption key. The victim can still use their system but cannot access their data.</span></div>
+        <div class="point"><span class="point-num">3.</span><span><strong>Locker Ransomware (Screen Locker):</strong> Blocks access to the victim's system or specific files entirely instead of encrypting them. The user is locked out of the entire device.</span></div>
+        <p><strong>Most Dangerous to Businesses:</strong> Double Extortion Ransomware is most dangerous because it creates a dual threat — even if a business has backups (mitigating encryption), the threat of publishing sensitive client or operational data creates legal liability, regulatory fines, and severe reputational damage that backups cannot fix.</p>
+        <div class="self-test">
+          <div class="self-test-label">// Self-Assessment</div>
+          <div class="self-test-btns">
+            <button class="btn-know yes" onclick="markCard(this,'known')">✓ I Know This</button>
+            <button class="btn-know review" onclick="markCard(this,'review')">⚑ Need Review</button>
+            <button class="btn-know no" onclick="markCard(this,'unsure')">✗ Unsure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q11 -->
+  <div class="q-card" data-section="B" data-q="11" style="animation-delay:0.12s">
+    <div class="q-header" onclick="toggleCard(this)">
+      <span class="q-num">Q 11</span>
+      <span class="q-text">Describe the FOUR types of phishing attacks: Pharming, Deceptive Phishing, Spear Phishing, and Whaling. How do they differ in targeting?</span>
+      <span class="q-toggle">▾</span>
+    </div>
+    <div class="q-answer">
+      <div class="answer-content">
+        <div class="point"><span class="point-num">1.</span><span><strong>Pharming Phishing:</strong> The attacker clones domain names to resemble real sites, hoping the target will type the URL and land on the fake site. No email is needed — it exploits DNS or hosts file manipulation.</span></div>
+        <div class="point"><span class="point-num">2.</span><span><strong>Deceptive Phishing:</strong> Involves sending a single phishing email to many people, often without much research. A broad, mass-targeted approach. Low personalization but high volume.</span></div>
+        <div class="point"><span class="point-num">3.</span><span><strong>Spear Phishing:</strong> The attacker researches a specific individual and crafts a highly personalized, convincing message — often impersonating a trusted source — to trick the victim into revealing sensitive data. High precision, single target.</span></div>
+        <div class="point"><span class="point-num">4.</span><span><strong>Whaling:</strong> Targets high-profile executives (CEOs, CFOs, directors) with carefully planned, sophisticated phishing campaigns. The stakes are very high since executives have access to critical systems and financial authority.</span></div>
+        <p><strong>Targeting Difference:</strong> Pharming/Deceptive → broad, mass targets; Spear Phishing → specific individuals; Whaling → specific high-value executives only.</p>
+        <div class="self-test">
+          <div class="self-test-label">// Self-Assessment</div>
+          <div class="self-test-btns">
+            <button class="btn-know yes" onclick="markCard(this,'known')">✓ I Know This</button>
+            <button class="btn-know review" onclick="markCard(this,'review')">⚑ Need Review</button>
+            <button class="btn-know no" onclick="markCard(this,'unsure')">✗ Unsure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q12 -->
+  <div class="q-card" data-section="B" data-q="12" style="animation-delay:0.14s">
+    <div class="q-header" onclick="toggleCard(this)">
+      <span class="q-num">Q 12</span>
+      <span class="q-text">What is a Botnet? Explain how a Centralized Model botnet attack operates and outline the steps involved in mobilizing a botnet.</span>
+      <span class="q-toggle">▾</span>
+    </div>
+    <div class="q-answer">
+      <div class="answer-content">
+        <p><strong>Botnet Definition:</strong> Programs that infiltrate computers and create a network of compromised devices controlled by a central device/server. Botnet attacks operate using a Command and Control (C&C) system that enables hackers to control infected devices like zombie bots from a remote location. A botnet can be operated by an individual or a team.</p>
+        <p><strong>Centralized Model:</strong> A centralized botnet attack is carried out by a single server acting as the "bot herder." All infected devices (bots) report to and receive instructions from this one central server. Contrast: In a decentralized model, responsibility for giving instructions is distributed among bots in the network.</p>
+        <p><strong>Steps to Mobilize a Botnet:</strong></p>
+        <div class="point"><span class="point-num">1.</span><span>Finding a vulnerability in a website or application.</span></div>
+        <div class="point"><span class="point-num">2.</span><span>Infecting user devices through that vulnerability (malware, phishing, drive-by downloads).</span></div>
+        <div class="point"><span class="point-num">3.</span><span>Mobilizing the botnet — the central server issues commands to all infected bots to execute coordinated attacks (e.g., DDoS, spam campaigns).</span></div>
+        <div class="self-test">
+          <div class="self-test-label">// Self-Assessment</div>
+          <div class="self-test-btns">
+            <button class="btn-know yes" onclick="markCard(this,'known')">✓ I Know This</button>
+            <button class="btn-know review" onclick="markCard(this,'review')">⚑ Need Review</button>
+            <button class="btn-know no" onclick="markCard(this,'unsure')">✗ Unsure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION C -->
+  <div class="section-header" data-section="C">
+    <span class="section-label">Section C</span>
+    <span class="section-title">Cyber Defence &amp; National Critical Infrastructure</span>
+    <div class="section-line"></div>
+  </div>
+
+  <!-- Q13 -->
+  <div class="q-card" data-section="C" data-q="13" style="animation-delay:0.05s">
+    <div class="q-header" onclick="toggleCard(this)">
+      <span class="q-num">Q 13</span>
+      <span class="q-text">Define 'Defence-in-Depth' and explain its FOUR key elements as they apply to on-premises IT infrastructure.</span>
+      <span class="q-toggle">▾</span>
+    </div>
+    <div class="q-answer">
+      <div class="answer-content">
+        <p><strong>Definition:</strong> Cyber Defence-in-Depth is a strategy that uses multiple security measures to safeguard all of an organization's assets. It is particularly suitable for on-premises IT infrastructure.</p>
+        <div class="point"><span class="point-num">1.</span><span><strong>Endpoint Security Solutions:</strong> Includes antivirus software and Endpoint Detection and Response (EDR) tools to defend against threats at the device level.</span></div>
+        <div class="point"><span class="point-num">2.</span><span><strong>Patch Management Tools:</strong> Used to ensure that endpoint operating systems and applications are kept up to date, addressing Common Vulnerabilities and Exposures (CVEs) before attackers exploit them.</span></div>
+        <div class="point"><span class="point-num">3.</span><span><strong>Network Security Solutions:</strong> Includes firewalls, VPNs, and VLANs to protect traditional enterprise networks and on-premises IT systems from unauthorized access.</span></div>
+        <div class="point"><span class="point-num">4.</span><span><strong>Intrusion Detection/Prevention (IDS/IPS) Tools:</strong> Tools used to detect malicious activity and prevent attacks in traditional on-premises IT infrastructure.</span></div>
+        <div class="self-test">
+          <div class="self-test-label">// Self-Assessment</div>
+          <div class="self-test-btns">
+            <button class="btn-know yes" onclick="markCard(this,'known')">✓ I Know This</button>
+            <button class="btn-know review" onclick="markCard(this,'review')">⚑ Need Review</button>
+            <button class="btn-know no" onclick="markCard(this,'unsure')">✗ Unsure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q14 -->
+  <div class="q-card" data-section="C" data-q="14" style="animation-delay:0.08s">
+    <div class="q-header" onclick="toggleCard(this)">
+      <span class="q-num">Q 14</span>
+      <span class="q-text">Explain the strategies of Defence-in-Depth in the digital era: Protected Privileged Access, Lockdown of Critical Endpoints, Adaptive MFA, and Secure Developer Tools.</span>
+      <span class="q-toggle">▾</span>
+    </div>
+    <div class="q-answer">
+      <div class="answer-content">
+        <p>In the digital era, Defence-in-Depth extends to Data Centers, Private Clouds, and Public Clouds/SaaS (AWS, Azure, GCP), as well as platforms like Microsoft 365 and Google Workspace.</p>
+        <div class="point"><span class="point-num">1.</span><span><strong>Protected Privileged Access:</strong> Involves using Privileged Access Management (PAM) solutions to monitor and secure access to privileged accounts, local and domain administrator accounts, and application administrative accounts — by both human and non-human identities like applications, scripts, and bots.</span></div>
+        <div class="point"><span class="point-num">2.</span><span><strong>Lockdown of Critical Endpoints:</strong> Uses advanced endpoint privilege management solutions to restrict privilege across all endpoints, prevent lateral movement by attackers, and defend against ransomware and other malware.</span></div>
+        <div class="point"><span class="point-num">3.</span><span><strong>Adaptive Multifactor Authentication (MFA):</strong> Uses contextual information like location, time of day, IP address, and device type — along with business rules — to determine which authentication factors to apply to a specific user in a particular situation.</span></div>
+        <div class="point"><span class="point-num">4.</span><span><strong>Secure Developer Tools:</strong> Uses secret management solutions to protect, manage, rotate, and monitor secrets and other credentials used by applications, automation scripts, and other non-human identities.</span></div>
+        <div class="self-test">
+          <div class="self-test-label">// Self-Assessment</div>
+          <div class="self-test-btns">
+            <button class="btn-know yes" onclick="markCard(this,'known')">✓ I Know This</button>
+            <button class="btn-know review" onclick="markCard(this,'review')">⚑ Need Review</button>
+            <button class="btn-know no" onclick="markCard(this,'unsure')">✗ Unsure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q15 -->
+  <div class="q-card" data-section="C" data-q="15" style="animation-delay:0.1s">
+    <div class="q-header" onclick="toggleCard(this)">
+      <span class="q-num">Q 15</span>
+      <span class="q-text">What is National Critical Infrastructure (NCI)? Identify any EIGHT sectors and explain why each is critical to national security.</span>
+      <span class="q-toggle">▾</span>
+    </div>
+    <div class="q-answer">
+      <div class="answer-content">
+        <p><strong>NCI Definition:</strong> National Critical Infrastructure includes the essential systems, facilities, and networks that are crucial for a country and its economy to function properly (e.g., water, energy, telecommunications). NCI also covers assets not necessary for daily life but requiring protection due to potential danger, such as nuclear power stations or chemical plants.</p>
+        <div class="point"><span class="point-num">a.</span><span><strong>Defence Industrial Base:</strong> Manufacturing and supply chain for defence equipment — critical for national military capability.</span></div>
+        <div class="point"><span class="point-num">b.</span><span><strong>Energy:</strong> Power generation, transmission, and distribution — essential for all other infrastructure to function.</span></div>
+        <div class="point"><span class="point-num">c.</span><span><strong>Water and Wastewater:</strong> Treatment, distribution, and disposal — vital for public health.</span></div>
+        <div class="point"><span class="point-num">d.</span><span><strong>Transportation:</strong> Roads, bridges, airports, railways, and ports — needed for movement of people and goods.</span></div>
+        <div class="point"><span class="point-num">e.</span><span><strong>Banking and Public Finance:</strong> Financial institutions and markets — underpins economic stability.</span></div>
+        <div class="point"><span class="point-num">f.</span><span><strong>Healthcare and Public Health:</strong> Hospitals, clinics, public health systems — protects lives and manages disease outbreaks.</span></div>
+        <div class="point"><span class="point-num">g.</span><span><strong>Communication:</strong> Telecommunications, internet, and broadcasting — connects all sectors and enables coordination.</span></div>
+        <div class="point"><span class="point-num">h.</span><span><strong>Information Technology:</strong> IT systems and infrastructure — supports digital governance, business, and national operations.</span></div>
+        <div class="self-test">
+          <div class="self-test-label">// Self-Assessment</div>
+          <div class="self-test-btns">
+            <button class="btn-know yes" onclick="markCard(this,'known')">✓ I Know This</button>
+            <button class="btn-know review" onclick="markCard(this,'review')">⚑ Need Review</button>
+            <button class="btn-know no" onclick="markCard(this,'unsure')">✗ Unsure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q16 -->
+  <div class="q-card" data-section="C" data-q="16" style="animation-delay:0.12s">
+    <div class="q-header" onclick="toggleCard(this)">
+      <span class="q-num">Q 16</span>
+      <span class="q-text">Explain FIVE threats to National Critical Infrastructure (NCI) and how they can impact a country's economy and public safety.</span>
+      <span class="q-toggle">▾</span>
+    </div>
+    <div class="q-answer">
+      <div class="answer-content">
+        <div class="point"><span class="point-num">1.</span><span><strong>Vandalism, Terrorism &amp; Sabotage:</strong> NCI may face deliberate destruction from internal staff or external malicious actors, disrupting essential services and causing economic loss.</span></div>
+        <div class="point"><span class="point-num">2.</span><span><strong>Natural Disasters:</strong> Floods, storms, wildfires, and climate change effects can physically destroy NCI facilities, cutting off power, water, or communications to entire regions.</span></div>
+        <div class="point"><span class="point-num">3.</span><span><strong>Regional Conflicts:</strong> Armed conflicts near or within a country can destroy or disrupt NCI, halting economic activity and endangering civilian populations.</span></div>
+        <div class="point"><span class="point-num">4.</span><span><strong>Supply Chain Risks:</strong> Compromised vendors or components in NCI supply chains can introduce vulnerabilities, leading to cascading failures across multiple sectors.</span></div>
+        <div class="point"><span class="point-num">5.</span><span><strong>Emerging Technologies (AI &amp; Quantum Computing):</strong> These technologies may introduce new attack vectors and threats to NCI, necessitating continuous research and protective measures to stay ahead.</span></div>
+        <div class="self-test">
+          <div class="self-test-label">// Self-Assessment</div>
+          <div class="self-test-btns">
+            <button class="btn-know yes" onclick="markCard(this,'known')">✓ I Know This</button>
+            <button class="btn-know review" onclick="markCard(this,'review')">⚑ Need Review</button>
+            <button class="btn-know no" onclick="markCard(this,'unsure')">✗ Unsure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q17 -->
+  <div class="q-card" data-section="C" data-q="17" style="animation-delay:0.14s">
+    <div class="q-header" onclick="toggleCard(this)">
+      <span class="q-num">Q 17</span>
+      <span class="q-text">Describe the Ghosting or Gold Standard (GS) approach to safeguarding NCI. What are its limitations?</span>
+      <span class="q-toggle">▾</span>
+    </div>
+    <div class="q-answer">
+      <div class="answer-content">
+        <p><strong>Ghosting / Gold Standard (GS) Approach:</strong> This safeguarding method involves: backing up data from an infected hard drive, transferring the data onto a new hard drive, and reinstalling all user applications and settings. Essentially, the infected system is "ghosted" — its clean state is restored to a new storage medium, eliminating the malware while preserving the user's data.</p>
+        <p><strong>Limitations:</strong></p>
+        <div class="point"><span class="point-num">1.</span><span>It is reactive, not preventive — the system must already be infected before this approach can be applied.</span></div>
+        <div class="point"><span class="point-num">2.</span><span>If the backup itself is already infected, the threat will be transferred to the new drive as well.</span></div>
+        <div class="point"><span class="point-num">3.</span><span>It is time-consuming and can cause significant downtime for critical infrastructure systems.</span></div>
+        <div class="point"><span class="point-num">4.</span><span>Does not address the root vulnerability that allowed the initial infection.</span></div>
+        <div class="self-test">
+          <div class="self-test-label">// Self-Assessment</div>
+          <div class="self-test-btns">
+            <button class="btn-know yes" onclick="markCard(this,'known')">✓ I Know This</button>
+            <button class="btn-know review" onclick="markCard(this,'review')">⚑ Need Review</button>
+            <button class="btn-know no" onclick="markCard(this,'unsure')">✗ Unsure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION D -->
+  <div class="section-header" data-section="D">
+    <span class="section-label">Section D</span>
+    <span class="section-title">Investigation, Cybercrime Mode &amp; Forensics</span>
+    <div class="section-line"></div>
+  </div>
+
+  <!-- Q18 -->
+  <div class="q-card" data-section="D" data-q="18" style="animation-delay:0.05s">
+    <div class="q-header" onclick="toggleCard(this)">
+      <span class="q-num">Q 18</span>
+      <span class="q-text">Explain the SEVEN stages of the Cybercrime Mode of Operation (Cyber Kill Chain): Reconnaissance, Weaponization, Delivery, Exploitation, Installation, C2, and Action on Objective.</span>
+      <span class="q-toggle">▾</span>
+    </div>
+    <div class="q-answer">
+      <div class="answer-content">
+        <div class="point"><span class="point-num">1.</span><span><strong>Reconnaissance:</strong> Scanning the environment for targets; harvesting information from social media, public records, and websites to learn about the target.</span></div>
+        <div class="point"><span class="point-num">2.</span><span><strong>Weaponization:</strong> Pairing malicious code with an exploit to create a weapon (e.g., embedding malware inside a document).</span></div>
+        <div class="point"><span class="point-num">3.</span><span><strong>Delivery:</strong> Transmission of the weapon or malware to the target via email, USB, website, or other means.</span></div>
+        <div class="point"><span class="point-num">4.</span><span><strong>Exploitation:</strong> Once delivered, the weapon or malware code is triggered by an action (e.g., opening a file). This exploits the vulnerability.</span></div>
+        <div class="point"><span class="point-num">5.</span><span><strong>Installation:</strong> The weapon installs malware on the system, establishing persistence.</span></div>
+        <div class="point"><span class="point-num">6.</span><span><strong>Command &amp; Control (C2):</strong> A command channel is established for remote manipulation of the victim's system by the attacker.</span></div>
+        <div class="point"><span class="point-num">7.</span><span><strong>Action on Objective:</strong> With hands-on access, the attacker achieves their objective — data theft, destruction, encryption, or espionage.</span></div>
+        <div class="self-test">
+          <div class="self-test-label">// Self-Assessment</div>
+          <div class="self-test-btns">
+            <button class="btn-know yes" onclick="markCard(this,'known')">✓ I Know This</button>
+            <button class="btn-know review" onclick="markCard(this,'review')">⚑ Need Review</button>
+            <button class="btn-know no" onclick="markCard(this,'unsure')">✗ Unsure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q19 -->
+  <div class="q-card" data-section="D" data-q="19" style="animation-delay:0.08s">
+    <div class="q-header" onclick="toggleCard(this)">
+      <span class="q-num">Q 19</span>
+      <span class="q-text">Describe the FOUR types of cybercriminals identified in CYB 213 and explain what distinguishes each from the others.</span>
+      <span class="q-toggle">▾</span>
+    </div>
+    <div class="q-answer">
+      <div class="answer-content">
+        <div class="point"><span class="point-num">1.</span><span><strong>Cyber Terrorists:</strong> Individuals or groups who carry out attacks over the internet for various reasons — political, ideological, or religious. They target critical infrastructure, government systems, and public services to instill fear or cause widespread damage.</span></div>
+        <div class="point"><span class="point-num">2.</span><span><strong>Insider Attackers:</strong> Can be employees or part-time workers who exploit their authorized access to company data or networks to steal, damage property, or commit other illegal activities. Distinguished by having legitimate access, making them harder to detect.</span></div>
+        <div class="point"><span class="point-num">3.</span><span><strong>Cyber Crackers/Hackers:</strong> Individuals skilled in computers who break into unauthorized systems to steal information or cause damage. Distinguished by their technical skill set and focus on breaking through security defenses.</span></div>
+        <div class="point"><span class="point-num">4.</span><span><strong>State-Sponsored Attackers:</strong> Nations that attack the computer systems of other countries to gain secret information, disrupt operations, or gain a competitive advantage. Distinguished by government backing, large resources, and strategic geopolitical motives.</span></div>
+        <div class="self-test">
+          <div class="self-test-label">// Self-Assessment</div>
+          <div class="self-test-btns">
+            <button class="btn-know yes" onclick="markCard(this,'known')">✓ I Know This</button>
+            <button class="btn-know review" onclick="markCard(this,'review')">⚑ Need Review</button>
+            <button class="btn-know no" onclick="markCard(this,'unsure')">✗ Unsure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q20 -->
+  <div class="q-card" data-section="D" data-q="20" style="animation-delay:0.1s">
+    <div class="q-header" onclick="toggleCard(this)">
+      <span class="q-num">Q 20</span>
+      <span class="q-text">Compare Digital Forensics, Network Forensics, and Forensic Investigation. What tools are used in digital forensic investigations?</span>
+      <span class="q-toggle">▾</span>
+    </div>
+    <div class="q-answer">
+      <div class="answer-content">
+        <div class="point"><span class="point-num">Digital Forensics</span><span>Involves investigating and analyzing data stored on digital devices. May include recovering deleted files, examining data details, or investigating network traffic logs. Special software like Encase, FTK, and Autopsy is used.</span></div>
+        <div class="point"><span class="point-num">Network Forensics</span><span>A subset of digital forensics that focuses on examining network traffic and the data passing through networks to identify potential malicious activities. Monitors packets, logs, and network behavior.</span></div>
+        <div class="point"><span class="point-num">Forensic Investigation</span><span>A broader scientific technique used to solve crimes by gathering and analyzing physical evidence related to a crime to determine a suspect. Encompasses digital, biological, chemical, and physical evidence.</span></div>
+        <p><strong>Digital Forensic Tools:</strong> Autopsy, Forensic Tool Kit (FTK), EnCase, Sleuth Kit, Cellebrite UFED, X-Ways Forensics, Volatility, Magnet AXIOM, OS Forensics, Paladin Forensic Suite.</p>
+        <div class="self-test">
+          <div class="self-test-label">// Self-Assessment</div>
+          <div class="self-test-btns">
+            <button class="btn-know yes" onclick="markCard(this,'known')">✓ I Know This</button>
+            <button class="btn-know review" onclick="markCard(this,'review')">⚑ Need Review</button>
+            <button class="btn-know no" onclick="markCard(this,'unsure')">✗ Unsure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q21 -->
+  <div class="q-card" data-section="D" data-q="21" style="animation-delay:0.12s">
+    <div class="q-header" onclick="toggleCard(this)">
+      <span class="q-num">Q 21</span>
+      <span class="q-text">What is a digital footprint? Explain how investigators use Maltego, Hunchly, Social Analyzer, and GeoFeedia in social network investigations.</span>
+      <span class="q-toggle">▾</span>
+    </div>
+    <div class="q-answer">
+      <div class="answer-content">
+        <p><strong>Digital Footprint:</strong> A technique of observing and analyzing the traces of data that people leave behind when they engage in online activities. This footprint comprises websites visited, social media interactions, login information, online purchases, etc.</p>
+        <div class="point"><span class="point-num">1.</span><span><strong>Maltego:</strong> A data mining and link analysis tool used in cybercrime investigation and intelligence collection. Assists in visualizing relationships between entities such as people, phone numbers, email addresses, and social media accounts for easy online interaction tracking.</span></div>
+        <div class="point"><span class="point-num">2.</span><span><strong>Hunchly:</strong> Tools that assist investigators in capturing and documenting web pages when browsing, guaranteeing that online evidence is gathered and conserved for legal purposes.</span></div>
+        <div class="point"><span class="point-num">3.</span><span><strong>Social Analyzer:</strong> An open-source tool that allows investigators to analyze and observe social media profiles across multiple social media platforms simultaneously.</span></div>
+        <div class="point"><span class="point-num">4.</span><span><strong>GeoFeedia:</strong> A position-based social media observing tool that assists users to track, analyze, and record social media content based on geographic location.</span></div>
+        <div class="self-test">
+          <div class="self-test-label">// Self-Assessment</div>
+          <div class="self-test-btns">
+            <button class="btn-know yes" onclick="markCard(this,'known')">✓ I Know This</button>
+            <button class="btn-know review" onclick="markCard(this,'review')">⚑ Need Review</button>
+            <button class="btn-know no" onclick="markCard(this,'unsure')">✗ Unsure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q22 -->
+  <div class="q-card" data-section="D" data-q="22" style="animation-delay:0.14s">
+    <div class="q-header" onclick="toggleCard(this)">
+      <span class="q-num">Q 22</span>
+      <span class="q-text">Explain the process of investigating cybercrime through Online Social Networks (OSN). What are the five types of cybercrime commonly found on OSNs?</span>
+      <span class="q-toggle">▾</span>
+    </div>
+    <div class="q-answer">
+      <div class="answer-content">
+        <p><strong>OSN Definition:</strong> Web-based platforms where individuals generate profiles, interact with friends, share content (posts, photos, videos), and participate in online groups.</p>
+        <p><strong>Investigation Process:</strong></p>
+        <div class="point"><span class="point-num">1.</span><span>Investigators start by finding a suspect's social media account using basic search techniques and specialized tools such as Maltego.</span></div>
+        <div class="point"><span class="point-num">2.</span><span>They analyze posts, connections, and activity to uncover potential evidence such as incriminating messages, photos, or geo-tagged locations.</span></div>
+        <div class="point"><span class="point-num">3.</span><span>Open Source Intelligence (OSINT) techniques are applied to gather publicly available data without alerting the suspect.</span></div>
+        <p><strong>Five Types of Cybercrime on OSNs:</strong></p>
+        <div class="point"><span class="point-num">1.</span><span><strong>Cyber Stalking</strong> — using platforms to threaten others.</span></div>
+        <div class="point"><span class="point-num">2.</span><span><strong>Identity Theft</strong> — personal information shared online is exploited to steal identities.</span></div>
+        <div class="point"><span class="point-num">3.</span><span><strong>Online Fraud</strong> — scams such as phishing schemes.</span></div>
+        <div class="point"><span class="point-num">4.</span><span><strong>Coordinated Cyber Attacks</strong> — such as DDoS attacks organized via social platforms.</span></div>
+        <div class="point"><span class="point-num">5.</span><span><strong>Cyber Bullying</strong> — harassment, threats, and intimidation directed at individuals.</span></div>
+        <div class="self-test">
+          <div class="self-test-label">// Self-Assessment</div>
+          <div class="self-test-btns">
+            <button class="btn-know yes" onclick="markCard(this,'known')">✓ I Know This</button>
+            <button class="btn-know review" onclick="markCard(this,'review')">⚑ Need Review</button>
+            <button class="btn-know no" onclick="markCard(this,'unsure')">✗ Unsure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q23 -->
+  <div class="q-card" data-section="D" data-q="23" style="animation-delay:0.16s">
+    <div class="q-header" onclick="toggleCard(this)">
+      <span class="q-num">Q 23</span>
+      <span class="q-text">What is Digital Evidence? Distinguish between Persistent Data and Volatile Data, and explain the THREE types of collection processes.</span>
+      <span class="q-toggle">▾</span>
+    </div>
+    <div class="q-answer">
+      <div class="answer-content">
+        <p><strong>Digital Evidence:</strong> Valuable information and data for an investigation that is stored on, received, or transmitted by an electronic device. It is obtained when electronic devices are confiscated and secured for analysis. Like fingerprints or DNA evidence, digital evidence is hidden, easily crosses jurisdictional borders, and can be altered, damaged, or destroyed with minimal effort.</p>
+        <div class="point"><span class="point-num">Persistent Data</span><span>Data that is stored on a non-volatile memory type storage device such as a local hard drive. This data remains intact even when the computer is turned off.</span></div>
+        <div class="point"><span class="point-num">Volatile Data</span><span>Data stored on volatile memory type storage such as memory (RAM), registers, and cache that will be lost when the computer is turned off. Must be captured immediately.</span></div>
+        <p><strong>THREE Collection Process Types:</strong></p>
+        <div class="point"><span class="point-num">1.</span><span><strong>Data Collection:</strong> Acquiring raw data from devices, networks, or storage systems using forensically sound methods to preserve integrity.</span></div>
+        <div class="point"><span class="point-num">2.</span><span><strong>Analysis:</strong> Examining the collected data to find evidence relevant to the investigation.</span></div>
+        <div class="point"><span class="point-num">3.</span><span><strong>Reporting:</strong> Documenting findings in a clear, legally admissible format for use in court or legal proceedings.</span></div>
+        <div class="self-test">
+          <div class="self-test-label">// Self-Assessment</div>
+          <div class="self-test-btns">
+            <button class="btn-know yes" onclick="markCard(this,'known')">✓ I Know This</button>
+            <button class="btn-know review" onclick="markCard(this,'review')">⚑ Need Review</button>
+            <button class="btn-know no" onclick="markCard(this,'unsure')">✗ Unsure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION E -->
+  <div class="section-header" data-section="E">
+    <span class="section-label">Section E</span>
+    <span class="section-title">Digital Evidence &amp; Cyber Law</span>
+    <div class="section-line"></div>
+  </div>
+
+  <!-- Q24 -->
+  <div class="q-card" data-section="E" data-q="24" style="animation-delay:0.05s">
+    <div class="q-header" onclick="toggleCard(this)">
+      <span class="q-num">Q 24</span>
+      <span class="q-text">Identify and explain the FOUR types of evidence: Real Evidence, Hearsay Evidence, Original Evidence, and Testimony.</span>
+      <span class="q-toggle">▾</span>
+    </div>
+    <div class="q-answer">
+      <div class="answer-content">
+        <div class="point"><span class="point-num">1.</span><span><strong>Real Evidence:</strong> This type of evidence includes physical items — tangible objects presented before the court. In cybercrime, this could include seized hardware devices, printed emails, or storage media.</span></div>
+        <div class="point"><span class="point-num">2.</span><span><strong>Hearsay Evidence:</strong> Evidence that consists of out-of-court statements made to prove the truth of a matter in court. This type of evidence is generally inadmissible unless it falls under recognized exceptions.</span></div>
+        <div class="point"><span class="point-num">3.</span><span><strong>Original Evidence:</strong> This type of evidence involves statements made by individuals — not to prove the truth of what was said, but to show that the statement was made (e.g., threatening messages sent online).</span></div>
+        <div class="point"><span class="point-num">4.</span><span><strong>Testimony:</strong> Occurs when a witness swears an oath in court and provides their statement. Expert witnesses in cybercrime cases may testify about technical findings from forensic investigations.</span></div>
+        <div class="self-test">
+          <div class="self-test-label">// Self-Assessment</div>
+          <div class="self-test-btns">
+            <button class="btn-know yes" onclick="markCard(this,'known')">✓ I Know This</button>
+            <button class="btn-know review" onclick="markCard(this,'review')">⚑ Need Review</button>
+            <button class="btn-know no" onclick="markCard(this,'unsure')">✗ Unsure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q25 -->
+  <div class="q-card" data-section="E" data-q="25" style="animation-delay:0.08s">
+    <div class="q-header" onclick="toggleCard(this)">
+      <span class="q-num">Q 25</span>
+      <span class="q-text">What is the ITSEC evaluation criteria? List and briefly explain the NINE sub-criteria used to evaluate the integrity of digital evidence.</span>
+      <span class="q-toggle">▾</span>
+    </div>
+    <div class="q-answer">
+      <div class="answer-content">
+        <p><strong>ITSEC Evaluation Criteria:</strong> The Information Technology Security Evaluation Criteria (ITSEC) are used to assess security methods that protect the integrity of digital evidence. The ITSEC model includes nine sub-criteria across three categories to evaluate integrity protection mechanisms.</p>
+        <p><strong>Security Properties (Sub-Criteria):</strong></p>
+        <div class="point"><span class="point-num">1.</span><span><strong>Time Binding:</strong> Evidence must be tied to a specific time to establish when events occurred.</span></div>
+        <div class="point"><span class="point-num">2.</span><span><strong>Accuracy:</strong> The evidence must be accurate and free from errors or manipulations.</span></div>
+        <div class="point"><span class="point-num">3.</span><span><strong>Strength of Mechanism:</strong> The robustness of the security measures protecting the evidence.</span></div>
+        <div class="point"><span class="point-num">4.</span><span><strong>Computational Efficiency:</strong> The security mechanism should not impose excessive computational burden.</span></div>
+        <div class="point"><span class="point-num">5.</span><span><strong>Binding of Functionality:</strong> Functions must be appropriately linked to ensure integrity.</span></div>
+        <div class="point"><span class="point-num">6.</span><span><strong>Ease of Use / Complexity or Simplicity:</strong> The mechanism must be usable without compromising security.</span></div>
+        <div class="point"><span class="point-num">7.</span><span><strong>Identification and Authentication:</strong> Ensuring that only authorized individuals can access or handle evidence.</span></div>
+        <div class="point"><span class="point-num">8.</span><span><strong>Attacks and Vulnerability Assessment:</strong> Evaluating known attack vectors that could compromise evidence integrity.</span></div>
+        <div class="point"><span class="point-num">9.</span><span><strong>Covert Channels / Residual Information:</strong> Checking for hidden communication paths or leftover data that could compromise security.</span></div>
+        <div class="self-test">
+          <div class="self-test-label">// Self-Assessment</div>
+          <div class="self-test-btns">
+            <button class="btn-know yes" onclick="markCard(this,'known')">✓ I Know This</button>
+            <button class="btn-know review" onclick="markCard(this,'review')">⚑ Need Review</button>
+            <button class="btn-know no" onclick="markCard(this,'unsure')">✗ Unsure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q26 -->
+  <div class="q-card" data-section="E" data-q="26" style="animation-delay:0.1s">
+    <div class="q-header" onclick="toggleCard(this)">
+      <span class="q-num">Q 26</span>
+      <span class="q-text">Define Cyber Law and explain its FIVE key benefits to society. How does it differ from traditional criminal law?</span>
+      <span class="q-toggle">▾</span>
+    </div>
+    <div class="q-answer">
+      <div class="answer-content">
+        <p><strong>Cyber Law Definition:</strong> Also known as Internet Law or Digital Law, it refers to the legal rules and regulations that govern digital activities.</p>
+        <p><strong>FIVE Key Benefits:</strong></p>
+        <div class="point"><span class="point-num">1.</span><span><strong>Protection Against Cybercrime:</strong> Provides legal tools to prosecute hackers, fraudsters, and other cybercriminals.</span></div>
+        <div class="point"><span class="point-num">2.</span><span><strong>Data Privacy:</strong> Establishes rules for collecting, storing, and sharing personal data to protect individuals' privacy.</span></div>
+        <div class="point"><span class="point-num">3.</span><span><strong>E-Commerce Regulation:</strong> Creates a legal framework for online transactions, contracts, and consumer protection.</span></div>
+        <div class="point"><span class="point-num">4.</span><span><strong>Intellectual Property Protection:</strong> Protects copyrights, trademarks, and patents in digital environments.</span></div>
+        <div class="point"><span class="point-num">5.</span><span><strong>Cybersecurity Standards:</strong> Sets minimum security requirements for organizations handling sensitive data.</span></div>
+        <p><strong>Difference from Traditional Criminal Law:</strong> Traditional criminal law deals with physical-world crimes (assault, theft of physical property) and does not address jurisdiction issues across borders easily. Cyber law is transnational (crimes cross borders instantly), deals with intangible assets (data, intellectual property), requires specialized technical knowledge, and must continuously evolve to keep pace with emerging technologies.</p>
+        <div class="self-test">
+          <div class="self-test-label">// Self-Assessment</div>
+          <div class="self-test-btns">
+            <button class="btn-know yes" onclick="markCard(this,'known')">✓ I Know This</button>
+            <button class="btn-know review" onclick="markCard(this,'review')">⚑ Need Review</button>
+            <button class="btn-know no" onclick="markCard(this,'unsure')">✗ Unsure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q27 -->
+  <div class="q-card" data-section="E" data-q="27" style="animation-delay:0.12s">
+    <div class="q-header" onclick="toggleCard(this)">
+      <span class="q-num">Q 27</span>
+      <span class="q-text">Identify and explain any SIX types of Cyber Law covered in CYB 213, providing a real-world example for each.</span>
+      <span class="q-toggle">▾</span>
+    </div>
+    <div class="q-answer">
+      <div class="answer-content">
+        <div class="point"><span class="point-num">1.</span><span><strong>Privacy Law:</strong> Focuses on protecting individuals' personal information from unauthorized access and use. Example: GDPR fining a company for leaking users' personal data.</span></div>
+        <div class="point"><span class="point-num">2.</span><span><strong>Cybercrime Laws:</strong> Define and penalize various cybercrimes, ensuring legal consequences for offenders. Example: Nigeria's Cybercrimes Act 2015 prosecuting internet fraudsters ("Yahoo Boys").</span></div>
+        <div class="point"><span class="point-num">3.</span><span><strong>Intellectual Property Law:</strong> Protects creators' rights in digital works. Example: Taking down pirated movies or software distributed illegally online.</span></div>
+        <div class="point"><span class="point-num">4.</span><span><strong>E-Commerce Law:</strong> Governs online business transactions and consumer protection. Example: Online contract law enforcing a digital purchase agreement between a buyer and seller.</span></div>
+        <div class="point"><span class="point-num">5.</span><span><strong>Cybersecurity Laws:</strong> Mandate organizations to maintain minimum security standards. Example: A bank being fined for failing to implement required data encryption standards.</span></div>
+        <div class="point"><span class="point-num">6.</span><span><strong>Cyber Defamation Law:</strong> Addresses false statements made online that damage a person's reputation. Example: Someone sued for spreading false rumors about a public official on social media.</span></div>
+        <div class="self-test">
+          <div class="self-test-label">// Self-Assessment</div>
+          <div class="self-test-btns">
+            <button class="btn-know yes" onclick="markCard(this,'known')">✓ I Know This</button>
+            <button class="btn-know review" onclick="markCard(this,'review')">⚑ Need Review</button>
+            <button class="btn-know no" onclick="markCard(this,'unsure')">✗ Unsure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q28 -->
+  <div class="q-card" data-section="E" data-q="28" style="animation-delay:0.14s">
+    <div class="q-header" onclick="toggleCard(this)">
+      <span class="q-num">Q 28</span>
+      <span class="q-text">Discuss the Cyber Law Framework in Nigeria. What is the Cybercrimes (Prohibition, Prevention) Act 2015 and what does it address?</span>
+      <span class="q-toggle">▾</span>
+    </div>
+    <div class="q-answer">
+      <div class="answer-content">
+        <p><strong>Nigeria's Cyber Law Framework:</strong> Nigeria's cyber law is mainly based on the Cybercrimes (Prohibition, Prevention) Act of 2015. This law offers a complete legal structure for dealing with cybercrime and related matters in the country.</p>
+        <p><strong>What the Act Addresses:</strong></p>
+        <div class="point"><span class="point-num">Crimes</span><span>The Act outlines various cybercrimes including cyberstalking, cyberbullying, identity theft, computer fraud, and cyber terrorism.</span></div>
+        <div class="point"><span class="point-num">Penalties</span><span>It describes penalties for different cybercrimes, ranging from fines to imprisonment, depending on the severity of the offense.</span></div>
+        <div class="point"><span class="point-num">Agency</span><span>It created the Cybercrime Advisory Council (CAC) under Section 43 to develop policy and guidelines for cybersecurity in Nigeria.</span></div>
+        <div class="point"><span class="point-num">Protection</span><span>It addresses protection of financial institutions, critical national infrastructure, and individual citizens from cyber threats.</span></div>
+        <p>The Act was later amended in 2024 to address new and emerging cyber threats not covered in the original 2015 legislation.</p>
+        <div class="self-test">
+          <div class="self-test-label">// Self-Assessment</div>
+          <div class="self-test-btns">
+            <button class="btn-know yes" onclick="markCard(this,'known')">✓ I Know This</button>
+            <button class="btn-know review" onclick="markCard(this,'review')">⚑ Need Review</button>
+            <button class="btn-know no" onclick="markCard(this,'unsure')">✗ Unsure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q29 -->
+  <div class="q-card" data-section="E" data-q="29" style="animation-delay:0.16s">
+    <div class="q-header" onclick="toggleCard(this)">
+      <span class="q-num">Q 29</span>
+      <span class="q-text">What is the Cybercrime Advisory Council (CAC)? What mandate was it given under Section 43 of the Cybercrime Act 2015?</span>
+      <span class="q-toggle">▾</span>
+    </div>
+    <div class="q-answer">
+      <div class="answer-content">
+        <p><strong>Cybercrime Advisory Council (CAC):</strong> The Cybercrime Advisory Council was created by the Cybercrimes Act 2015 to develop policy and guidelines for cybersecurity in Nigeria.</p>
+        <p><strong>Mandate Under Section 43:</strong></p>
+        <div class="point"><span class="point-num">1.</span><span><strong>Formulate and provide general policy guidelines</strong> for addressing cybercrime and cybersecurity in Nigeria.</span></div>
+        <div class="point"><span class="point-num">2.</span><span><strong>Promote graduate traineeship in cybersecurity</strong> to build the next generation of cybersecurity professionals in Nigeria.</span></div>
+        <div class="point"><span class="point-num">3.</span><span><strong>Create an enabling environment for members to share knowledge</strong> — fostering collaboration between cybersecurity stakeholders.</span></div>
+        <div class="point"><span class="point-num">4.</span><span><strong>Advise on measures to prevent and combat computer-related offenses, cybercrime, and threats</strong> — serving as the primary advisory body on cybersecurity strategy.</span></div>
+        <div class="self-test">
+          <div class="self-test-label">// Self-Assessment</div>
+          <div class="self-test-btns">
+            <button class="btn-know yes" onclick="markCard(this,'known')">✓ I Know This</button>
+            <button class="btn-know review" onclick="markCard(this,'review')">⚑ Need Review</button>
+            <button class="btn-know no" onclick="markCard(this,'unsure')">✗ Unsure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q30 -->
+  <div class="q-card" data-section="E" data-q="30" style="animation-delay:0.18s">
+    <div class="q-header" onclick="toggleCard(this)">
+      <span class="q-num">Q 30</span>
+      <span class="q-text">Outline TEN challenges facing Cyber Law and countermeasures in Nigeria and suggest practical solutions to address at least FIVE of them.</span>
+      <span class="q-toggle">▾</span>
+    </div>
+    <div class="q-answer">
+      <div class="answer-content">
+        <p><strong>TEN Challenges:</strong></p>
+        <div class="point"><span class="point-num">i.</span><span><strong>Outdated Legislation</strong> — laws lag behind rapidly evolving cyber threats.</span></div>
+        <div class="point"><span class="point-num">ii.</span><span><strong>Emerging Cybercrimes</strong> — new forms of cybercrime constantly arise that existing laws don't address.</span></div>
+        <div class="point"><span class="point-num">iii.</span><span><strong>Lack of Resources</strong> — insufficient funding for investigation tools and infrastructure.</span></div>
+        <div class="point"><span class="point-num">iv.</span><span><strong>Cross-Border Issues</strong> — cybercriminals operate from other countries, making prosecution difficult.</span></div>
+        <div class="point"><span class="point-num">v.</span><span><strong>Limited Expertise</strong> — shortage of trained cybersecurity and cyber law professionals.</span></div>
+        <div class="point"><span class="point-num">vi.</span><span><strong>Low Digital Literacy</strong> — many Nigerians lack awareness of cyber threats and safe practices.</span></div>
+        <div class="point"><span class="point-num">vii.</span><span><strong>Lack of Awareness</strong> — citizens and organizations are unaware of existing cyber laws and their rights.</span></div>
+        <div class="point"><span class="point-num">viii.</span><span><strong>Financial Losses</strong> — cybercrime causes massive economic damage that strains government resources.</span></div>
+        <div class="point"><span class="point-num">ix.</span><span><strong>Reputational Damage</strong> — Nigeria's global reputation as a source of cybercrime hinders international cooperation.</span></div>
+        <div class="point"><span class="point-num">x.</span><span><strong>Corruption and Impunity</strong> — some cybercriminals escape prosecution due to corrupt officials or weak enforcement.</span></div>
+        <p><strong>Practical Solutions (5):</strong></p>
+        <div class="point"><span class="point-num">i → Sol.</span><span>Regularly review and amend the Cybercrimes Act (as done in 2024) to keep pace with emerging threats.</span></div>
+        <div class="point"><span class="point-num">iii → Sol.</span><span>Increase government budget allocation for cybercrime investigation agencies like the EFCC and Police Cybercrime Unit.</span></div>
+        <div class="point"><span class="point-num">iv → Sol.</span><span>Strengthen international cooperation agreements with countries like the US and EU to enable extradition and intelligence sharing.</span></div>
+        <div class="point"><span class="point-num">v → Sol.</span><span>Invest in cybersecurity education at universities and fund professional certifications for law enforcement personnel.</span></div>
+        <div class="point"><span class="point-num">vi → Sol.</span><span>Launch nationwide digital literacy campaigns through schools, media, and community organizations to improve awareness.</span></div>
+        <div class="self-test">
+          <div class="self-test-label">// Self-Assessment</div>
+          <div class="self-test-btns">
+            <button class="btn-know yes" onclick="markCard(this,'known')">✓ I Know This</button>
+            <button class="btn-know review" onclick="markCard(this,'review')">⚑ Need Review</button>
+            <button class="btn-know no" onclick="markCard(this,'unsure')">✗ Unsure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- SECTION F: CYBER TERRORISM -->
+  <div class="section-header" data-section="F">
+    <span class="section-label">Section F</span>
+    <span class="section-title">Cyber Terrorism</span>
+    <div class="section-line"></div>
+  </div>
+
+  <!-- Q31 -->
+  <div class="q-card" data-section="F" data-q="31" style="animation-delay:0.05s">
+    <div class="q-header" onclick="toggleCard(this)">
+      <span class="q-num">Q 31</span>
+      <span class="q-text">Define Cyber Terrorism and explain SIX tactics used by cyber terrorists.</span>
+      <span class="q-toggle">▾</span>
+    </div>
+    <div class="q-answer">
+      <div class="answer-content">
+        <p><strong>Definition:</strong> Cyber Terrorism refers to the use of computer networks and internet technology to disrupt, destroy, or damage critical infrastructure, computer systems, or electronic data with the intention of intimidating individuals, organizations, or governments for political, ideological, or religious purposes.</p>
+        <p><strong>SIX Cyber Terrorism Tactics:</strong></p>
+        <div class="point"><span class="point-num">1.</span><span><strong>Hijacking:</strong> Taking unauthorized control of computer systems, networks, or digital communications to redirect or manipulate them for terrorist purposes.</span></div>
+        <div class="point"><span class="point-num">2.</span><span><strong>Kidnapping:</strong> Digital form involves taking control of critical systems and holding them hostage until demands are met (similar to ransomware on a national scale).</span></div>
+        <div class="point"><span class="point-num">3.</span><span><strong>Bombing:</strong> Logic bombs — malicious code planted to trigger destruction at a specific time or event, effectively causing digital "explosions" in critical systems.</span></div>
+        <div class="point"><span class="point-num">4.</span><span><strong>Assassination:</strong> Targeting specific individuals through cyber means — destroying reputations, leaking compromising information, or enabling physical harm via surveillance.</span></div>
+        <div class="point"><span class="point-num">5.</span><span><strong>Harm Assault:</strong> Direct digital attacks intended to cause harm to systems or infrastructure that support human safety (e.g., attacking hospital systems or water treatment controls).</span></div>
+        <div class="point"><span class="point-num">6.</span><span><strong>Barricade Hostage:</strong> Locking authorities or organizations out of their own systems using encryption or access control manipulation, creating a digital standoff.</span></div>
+        <div class="self-test">
+          <div class="self-test-label">// Self-Assessment</div>
+          <div class="self-test-btns">
+            <button class="btn-know yes" onclick="markCard(this,'known')">✓ I Know This</button>
+            <button class="btn-know review" onclick="markCard(this,'review')">⚑ Need Review</button>
+            <button class="btn-know no" onclick="markCard(this,'unsure')">✗ Unsure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q32 -->
+  <div class="q-card" data-section="F" data-q="32" style="animation-delay:0.08s">
+    <div class="q-header" onclick="toggleCard(this)">
+      <span class="q-num">Q 32</span>
+      <span class="q-text">Explain the TWO main methods used for cyber terrorism and provide FOUR examples of cyber terrorist activities.</span>
+      <span class="q-toggle">▾</span>
+    </div>
+    <div class="q-answer">
+      <div class="answer-content">
+        <p><strong>TWO Main Methods:</strong></p>
+        <div class="point"><span class="point-num">1.</span><span><strong>Advanced Persistent Threat (APT) Attacks:</strong> Long-term, stealthy infiltration of critical computer systems by well-funded, highly skilled groups — often state-sponsored — to gather intelligence or position for future destructive action.</span></div>
+        <div class="point"><span class="point-num">2.</span><span><strong>Use of Viruses, Worms, and Malware:</strong> Deploying malicious software specifically designed to target IT control systems of critical infrastructure (power grids, water systems, transportation networks).</span></div>
+        <p><strong>FOUR Examples of Cyber Terrorist Activities:</strong></p>
+        <div class="point"><span class="point-num">1.</span><span><strong>Unauthorized Access into Computer Systems or Devices:</strong> Breaking into government or military networks to steal classified information.</span></div>
+        <div class="point"><span class="point-num">2.</span><span><strong>Phishing Attacks:</strong> Large-scale phishing campaigns targeting government employees to harvest credentials for critical systems.</span></div>
+        <div class="point"><span class="point-num">3.</span><span><strong>Disruption of Major Websites:</strong> DDoS attacks against government portals, financial institutions, or news websites to cause chaos and panic.</span></div>
+        <div class="point"><span class="point-num">4.</span><span><strong>Cyber Espionage:</strong> State-sponsored actors stealing sensitive national security, military, or economic data from foreign governments.</span></div>
+        <div class="self-test">
+          <div class="self-test-label">// Self-Assessment</div>
+          <div class="self-test-btns">
+            <button class="btn-know yes" onclick="markCard(this,'known')">✓ I Know This</button>
+            <button class="btn-know review" onclick="markCard(this,'review')">⚑ Need Review</button>
+            <button class="btn-know no" onclick="markCard(this,'unsure')">✗ Unsure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q33 -->
+  <div class="q-card" data-section="F" data-q="33" style="animation-delay:0.1s">
+    <div class="q-header" onclick="toggleCard(this)">
+      <span class="q-num">Q 33</span>
+      <span class="q-text">What are the FIVE strategies to defend against cyber terrorism? Also list the signs that indicate a system has been hacked.</span>
+      <span class="q-toggle">▾</span>
+    </div>
+    <div class="q-answer">
+      <div class="answer-content">
+        <p><strong>FIVE Defence Strategies Against Cyber Terrorism:</strong></p>
+        <div class="point"><span class="point-num">1.</span><span><strong>Keep Devices Updated:</strong> Regularly patch and update all software and operating systems to eliminate known vulnerabilities that terrorists could exploit.</span></div>
+        <div class="point"><span class="point-num">2.</span><span><strong>Contact Service Provider:</strong> Report suspicious activity to your ISP or cybersecurity service provider immediately for rapid response.</span></div>
+        <div class="point"><span class="point-num">3.</span><span><strong>Change Passwords Regularly:</strong> Use strong, unique passwords and rotate them frequently to prevent unauthorized access from compromised credentials.</span></div>
+        <div class="point"><span class="point-num">4.</span><span><strong>Set Up Two-Factor Authentication (2FA):</strong> Adds an extra layer of security so that even if a password is stolen, an attacker cannot gain access without the second factor.</span></div>
+        <div class="point"><span class="point-num">5.</span><span><strong>Notify Contacts About a Blocked Account:</strong> If an account is compromised, immediately inform contacts so they are not deceived by messages from the attacker using your identity.</span></div>
+        <p><strong>Additional strategies:</strong> Ensuring IoT devices are secured and inaccessible via public networks; regular backup and continuous monitoring of network infrastructure; enforcing strict password authentication procedures.</p>
+        <p><strong>Signs of a Hacked System:</strong></p>
+        <div class="point"><span class="point-num">1.</span><span>Being logged out of an account unexpectedly.</span></div>
+        <div class="point"><span class="point-num">2.</span><span>Login attempts or successful logins from strange/unfamiliar locations appearing in account activity logs.</span></div>
+        <div class="self-test">
+          <div class="self-test-label">// Self-Assessment</div>
+          <div class="self-test-btns">
+            <button class="btn-know yes" onclick="markCard(this,'known')">✓ I Know This</button>
+            <button class="btn-know review" onclick="markCard(this,'review')">⚑ Need Review</button>
+            <button class="btn-know no" onclick="markCard(this,'unsure')">✗ Unsure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q34 -->
+  <div class="q-card" data-section="F" data-q="34" style="animation-delay:0.12s">
+    <div class="q-header" onclick="toggleCard(this)">
+      <span class="q-num">Q 34</span>
+      <span class="q-text">Briefly describe the history of cybercrime by decade — from the 1960s to the 2020s.</span>
+      <span class="q-toggle">▾</span>
+    </div>
+    <div class="q-answer">
+      <div class="answer-content">
+        <div class="point"><span class="point-num">1960s</span><span><strong>Birth of Hacking:</strong> The term "hacker" emerged among MIT computer enthusiasts who explored system limits. Early phone phreaking (manipulating telephone networks for free calls) was the first notable form of digital crime.</span></div>
+        <div class="point"><span class="point-num">1970s</span><span><strong>Phone Phreaking &amp; Early Malware:</strong> John Draper (Cap'n Crunch) exploited phone systems. The first computer viruses appeared, initially as academic experiments or pranks rather than malicious tools.</span></div>
+        <div class="point"><span class="point-num">1980s</span><span><strong>First Computer Crimes:</strong> The Computer Fraud and Abuse Act (CFAA) was passed in the US (1986). The Morris Worm (1988) became the first major internet worm, crashing thousands of computers. Cybercrime became recognized as a serious threat.</span></div>
+        <div class="point"><span class="point-num">1990s</span><span><strong>Internet Explosion &amp; Viruses:</strong> The rise of the internet brought email viruses (Melissa virus, 1999), large-scale hacking incidents, and the emergence of online fraud. Cybercrime legislation began globally.</span></div>
+        <div class="point"><span class="point-num">2000s</span><span><strong>Organized Cybercrime:</strong> Large-scale data breaches, the ILOVEYOU worm (2000), rise of phishing, botnets, and organized criminal gangs using the internet for financial fraud. State-sponsored attacks began emerging.</span></div>
+        <div class="point"><span class="point-num">2010s</span><span><strong>Nation-State Attacks &amp; Ransomware:</strong> Stuxnet (2010) introduced cyber warfare. Ransomware rose dramatically (WannaCry, 2017). Social media became a major attack vector. Data breaches of billions of records became common.</span></div>
+        <div class="point"><span class="point-num">2020s</span><span><strong>AI-Powered Threats &amp; Pandemic Exploitation:</strong> COVID-19-themed phishing exploded. AI-powered attacks, deepfakes, cryptocurrency crime, ransomware-as-a-service, and supply chain attacks (SolarWinds) define the current era.</span></div>
+        <div class="self-test">
+          <div class="self-test-label">// Self-Assessment</div>
+          <div class="self-test-btns">
+            <button class="btn-know yes" onclick="markCard(this,'known')">✓ I Know This</button>
+            <button class="btn-know review" onclick="markCard(this,'review')">⚑ Need Review</button>
+            <button class="btn-know no" onclick="markCard(this,'unsure')">✗ Unsure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q35 -->
+  <div class="q-card" data-section="F" data-q="35" style="animation-delay:0.14s">
+    <div class="q-header" onclick="toggleCard(this)">
+      <span class="q-num">Q 35</span>
+      <span class="q-text">What is the importance of National Critical Infrastructure (NCI)? Explain FIVE reasons why NCI must be protected.</span>
+      <span class="q-toggle">▾</span>
+    </div>
+    <div class="q-answer">
+      <div class="answer-content">
+        <div class="point"><span class="point-num">1.</span><span><strong>National Security:</strong> NCI plays a crucial role in supporting national defence and security operations. Many military and intelligence systems depend on NCI components. Any breach could expose classified capabilities.</span></div>
+        <div class="point"><span class="point-num">2.</span><span><strong>Public Safety:</strong> NCI provides essential services like water, electricity, healthcare, and transportation. Any disruption to these services could have a serious impact on the safety and well-being of the population.</span></div>
+        <div class="point"><span class="point-num">3.</span><span><strong>Economic Stability:</strong> Industries, financial systems, and supply chains are all interconnected through NCI. Attacks on NCI can trigger recessions, halt commerce, and cause massive financial losses to businesses and citizens.</span></div>
+        <div class="point"><span class="point-num">4.</span><span><strong>Disaster Resilience:</strong> NCI helps nations prevent and withstand terrorist attacks, cyber attacks, and natural disasters. A robust NCI ensures that recovery from any crisis is faster and more effective.</span></div>
+        <div class="point"><span class="point-num">5.</span><span><strong>Sector Interdependence:</strong> Critical infrastructure sectors are deeply interconnected. A failure in one sector (e.g., energy) can cascade into failures in healthcare, water, transportation, and communications simultaneously, amplifying the damage exponentially.</span></div>
+        <div class="self-test">
+          <div class="self-test-label">// Self-Assessment</div>
+          <div class="self-test-btns">
+            <button class="btn-know yes" onclick="markCard(this,'known')">✓ I Know This</button>
+            <button class="btn-know review" onclick="markCard(this,'review')">⚑ Need Review</button>
+            <button class="btn-know no" onclick="markCard(this,'unsure')">✗ Unsure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION G: COUNTERMEASURES & MALWARE DETAIL -->
+  <div class="section-header" data-section="G">
+    <span class="section-label">Section G</span>
+    <span class="section-title">Countermeasures, Malware Detail &amp; Additional Topics</span>
+    <div class="section-line"></div>
+  </div>
+
+  <!-- Q36 -->
+  <div class="q-card" data-section="G" data-q="36" style="animation-delay:0.05s">
+    <div class="q-header" onclick="toggleCard(this)">
+      <span class="q-num">Q 36</span>
+      <span class="q-text">Explain the cybercrime prevention/countermeasure strategies outlined in CYB 213. List at least EIGHT specific countermeasure tools and practices.</span>
+      <span class="q-toggle">▾</span>
+    </div>
+    <div class="q-answer">
+      <div class="answer-content">
+        <p><strong>Definition:</strong> Cybercrime prevention strategies involve efforts to address cybercrime directly or indirectly. They include law enforcement responses and promoting cooperation between governments, businesses, academic institutions, organizations, and the public to control and reduce cybercrime.</p>
+        <p><strong>EIGHT Specific Countermeasure Practices:</strong></p>
+        <div class="point"><span class="point-num">1.</span><span><strong>Keep Software Updated:</strong> Regularly patch operating systems and applications to close known vulnerabilities (CVEs) before attackers exploit them.</span></div>
+        <div class="point"><span class="point-num">2.</span><span><strong>Use Next-Generation Firewall (NGFW):</strong> Deploy advanced firewalls that provide deep packet inspection, application awareness, and intrusion prevention — beyond traditional port/protocol filtering.</span></div>
+        <div class="point"><span class="point-num">3.</span><span><strong>Educate Staff and Employees:</strong> Regular cybersecurity awareness training to teach employees to recognize phishing, social engineering, and other threats.</span></div>
+        <div class="point"><span class="point-num">4.</span><span><strong>Install Spam Filters and Anti-Malware Software:</strong> Automated tools to block malicious emails and detect/remove malware before it executes.</span></div>
+        <div class="point"><span class="point-num">5.</span><span><strong>Encrypt Backup Data:</strong> Ensure all backups are encrypted so that even if stolen, data remains unreadable to unauthorized parties.</span></div>
+        <div class="point"><span class="point-num">6.</span><span><strong>Consider Cybersecurity Insurance:</strong> Financial protection against losses from cyber incidents, covering recovery costs, legal fees, and regulatory fines.</span></div>
+        <div class="point"><span class="point-num">7.</span><span><strong>Protect Confidential Data:</strong> Implement data classification policies and access controls to ensure sensitive data is only accessible to authorized personnel.</span></div>
+        <div class="point"><span class="point-num">8.</span><span><strong>Use Endpoint Detection and Response (EDR):</strong> Advanced tools that continuously monitor endpoints for suspicious behaviour and enable rapid response to threats.</span></div>
+        <div class="self-test">
+          <div class="self-test-label">// Self-Assessment</div>
+          <div class="self-test-btns">
+            <button class="btn-know yes" onclick="markCard(this,'known')">✓ I Know This</button>
+            <button class="btn-know review" onclick="markCard(this,'review')">⚑ Need Review</button>
+            <button class="btn-know no" onclick="markCard(this,'unsure')">✗ Unsure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q37 -->
+  <div class="q-card" data-section="G" data-q="37" style="animation-delay:0.08s">
+    <div class="q-header" onclick="toggleCard(this)">
+      <span class="q-num">Q 37</span>
+      <span class="q-text">Describe a Computer Worm (WORM) in detail. Explain how it spreads, its attack techniques, the steps it follows, and distinguish it clearly from a computer virus.</span>
+      <span class="q-toggle">▾</span>
+    </div>
+    <div class="q-answer">
+      <div class="answer-content">
+        <p><strong>Definition (WORM — Write Once, Read Many):</strong> A worm is a malicious software that can quickly replicate and spread through devices on a network without requiring user intervention. Unlike a virus, it does not need a host file.</p>
+        <p><strong>Characteristics:</strong></p>
+        <div class="point"><span class="point-num">•</span><span>Consumes bandwidth as it spreads, which can overload infected systems and make them unreliable and inaccessible.</span></div>
+        <div class="point"><span class="point-num">•</span><span>Can modify or delete data as well as introduce other malware onto infected systems.</span></div>
+        <p><strong>Worm Attack Techniques:</strong></p>
+        <div class="point"><span class="point-num">1.</span><span>Can spread through worm propagation channels — network shares, email, and peer-to-peer systems.</span></div>
+        <div class="point"><span class="point-num">2.</span><span>Exploit social engineering tactics to trick users into opening malicious files.</span></div>
+        <div class="point"><span class="point-num">3.</span><span>Can spread via removable drives (USB) by taking advantage of automatic file sending and receiving on networked computers.</span></div>
+        <p><strong>FOUR Steps of Worm Propagation:</strong></p>
+        <div class="point"><span class="point-num">1.</span><span><strong>Vulnerability Exploitation:</strong> Identifies and exploits a security flaw in the target system.</span></div>
+        <div class="point"><span class="point-num">2.</span><span><strong>Self-Replication:</strong> Copies itself without needing a host file or user action.</span></div>
+        <div class="point"><span class="point-num">3.</span><span><strong>Payload Delivery:</strong> Drops its malicious payload (data destruction, backdoor installation).</span></div>
+        <div class="point"><span class="point-num">4.</span><span><strong>Continuous Spread:</strong> Continues scanning and infecting new vulnerable systems on the network.</span></div>
+        <p><strong>Worm vs Virus:</strong> A virus requires a host file and human execution to activate; a worm self-replicates and spreads automatically without any user action.</p>
+        <div class="self-test">
+          <div class="self-test-label">// Self-Assessment</div>
+          <div class="self-test-btns">
+            <button class="btn-know yes" onclick="markCard(this,'known')">✓ I Know This</button>
+            <button class="btn-know review" onclick="markCard(this,'review')">⚑ Need Review</button>
+            <button class="btn-know no" onclick="markCard(this,'unsure')">✗ Unsure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q38 -->
+  <div class="q-card" data-section="G" data-q="38" style="animation-delay:0.1s">
+    <div class="q-header" onclick="toggleCard(this)">
+      <span class="q-num">Q 38</span>
+      <span class="q-text">List and explain the SEVEN signs of a Computer Virus attack, and identify the NINE types of computer viruses.</span>
+      <span class="q-toggle">▾</span>
+    </div>
+    <div class="q-answer">
+      <div class="answer-content">
+        <p><strong>SEVEN Signs of a Computer Virus Attack:</strong></p>
+        <div class="point"><span class="point-num">1.</span><span><strong>Mass Volume of Emails Sent from User's Account:</strong> The virus uses the victim's email account to spam contacts with infected messages.</span></div>
+        <div class="point"><span class="point-num">2.</span><span><strong>Crashing of Devices:</strong> Frequent system crashes or blue screens of death (BSOD) caused by corrupted files.</span></div>
+        <div class="point"><span class="point-num">3.</span><span><strong>Changes to Computer Homepage:</strong> Browser homepage is redirected without user's consent.</span></div>
+        <div class="point"><span class="point-num">4.</span><span><strong>Pop-Up Windows:</strong> Unexpected advertisements or warning pop-ups appearing constantly.</span></div>
+        <div class="point"><span class="point-num">5.</span><span><strong>Account Being Logged Out:</strong> User is unexpectedly signed out of accounts.</span></div>
+        <div class="point"><span class="point-num">6.</span><span><strong>Slowness in System Speed:</strong> The device runs noticeably slower than normal due to virus consuming resources.</span></div>
+        <div class="point"><span class="point-num">7.</span><span><strong>Programs Self-Executing:</strong> Applications open or run on their own without user interaction.</span></div>
+        <p><strong>NINE Types of Computer Viruses:</strong></p>
+        <div class="point"><span class="point-num">1.</span><span><strong>Web Scripting Viruses</strong> — infect web browsers via malicious scripts embedded in websites.</span></div>
+        <div class="point"><span class="point-num">2.</span><span><strong>Direct Action Viruses</strong> — activate immediately when an infected file is executed.</span></div>
+        <div class="point"><span class="point-num">3.</span><span><strong>Network Viruses</strong> — spread through network connections and shared resources.</span></div>
+        <div class="point"><span class="point-num">4.</span><span><strong>Overwrite Viruses</strong> — overwrite and destroy the content of infected files.</span></div>
+        <div class="point"><span class="point-num">5.</span><span><strong>Resident Viruses</strong> — embed themselves in memory and infect files as they are accessed.</span></div>
+        <div class="point"><span class="point-num">6.</span><span><strong>Browser Hijackers</strong> — take control of browser settings, redirecting users to malicious sites.</span></div>
+        <div class="point"><span class="point-num">7.</span><span><strong>File Infectors</strong> — attach to executable files (.exe) and spread when the program is run.</span></div>
+        <div class="point"><span class="point-num">8.</span><span><strong>Multipartite Viruses</strong> — attack both the boot sector and program files simultaneously.</span></div>
+        <div class="point"><span class="point-num">9.</span><span><strong>Boot Sector Viruses</strong> — infect the master boot record, activating before the OS loads.</span></div>
+        <div class="self-test">
+          <div class="self-test-label">// Self-Assessment</div>
+          <div class="self-test-btns">
+            <button class="btn-know yes" onclick="markCard(this,'known')">✓ I Know This</button>
+            <button class="btn-know review" onclick="markCard(this,'review')">⚑ Need Review</button>
+            <button class="btn-know no" onclick="markCard(this,'unsure')">✗ Unsure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q39 -->
+  <div class="q-card" data-section="G" data-q="39" style="animation-delay:0.12s">
+    <div class="q-header" onclick="toggleCard(this)">
+      <span class="q-num">Q 39</span>
+      <span class="q-text">Describe the FIVE stages of a Malware Attack Technique (Entry, Breaking In, Take Over, Infection, Execution).</span>
+      <span class="q-toggle">▾</span>
+    </div>
+    <div class="q-answer">
+      <div class="answer-content">
+        <div class="point"><span class="point-num">1.</span><span><strong>Entry Point:</strong> The malware finds a way into the target system — typically through phishing emails, malicious downloads, infected USB drives, or unpatched software vulnerabilities.</span></div>
+        <div class="point"><span class="point-num">2.</span><span><strong>Breaking In:</strong> The malware exploits the entry point to bypass security controls, gaining initial access. This may involve exploiting a zero-day vulnerability or social engineering the user into running the malware.</span></div>
+        <div class="point"><span class="point-num">3.</span><span><strong>Take Over:</strong> The malware establishes persistence on the system — creating registry entries, scheduling tasks, or planting backdoors to ensure it survives reboots and removal attempts.</span></div>
+        <div class="point"><span class="point-num">4.</span><span><strong>Infection:</strong> The malware spreads within the system or across the network, infecting other files, devices, or user accounts to maximize its reach and impact.</span></div>
+        <div class="point"><span class="point-num">5.</span><span><strong>Execution:</strong> The malware carries out its ultimate objective — encrypting files (ransomware), stealing data, destroying records, launching DDoS attacks, or providing remote access to attackers.</span></div>
+        <div class="self-test">
+          <div class="self-test-label">// Self-Assessment</div>
+          <div class="self-test-btns">
+            <button class="btn-know yes" onclick="markCard(this,'known')">✓ I Know This</button>
+            <button class="btn-know review" onclick="markCard(this,'review')">⚑ Need Review</button>
+            <button class="btn-know no" onclick="markCard(this,'unsure')">✗ Unsure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q40 -->
+  <div class="q-card" data-section="G" data-q="40" style="animation-delay:0.14s">
+    <div class="q-header" onclick="toggleCard(this)">
+      <span class="q-num">Q 40</span>
+      <span class="q-text">Explain the strategies of cybercrime perpetrators and describe how Spear Phishing is executed step-by-step.</span>
+      <span class="q-toggle">▾</span>
+    </div>
+    <div class="q-answer">
+      <div class="answer-content">
+        <p><strong>Strategies of Cybercrime Perpetrators include:</strong></p>
+        <div class="point"><span class="point-num">a.</span><span><strong>Preparation to Attack:</strong> Researching the target, identifying weaknesses, acquiring tools.</span></div>
+        <div class="point"><span class="point-num">b.</span><span><strong>Initiating the Attack:</strong> Launching the exploit or sending the malicious payload.</span></div>
+        <div class="point"><span class="point-num">c.</span><span><strong>Evasion:</strong> Using techniques to avoid detection — obfuscating code, using legitimate tools maliciously, or mimicking normal traffic.</span></div>
+        <div class="point"><span class="point-num">d.</span><span><strong>Gathering Information:</strong> Exfiltrating data, credentials, or intelligence during or after the attack.</span></div>
+        <p><strong>Spear Phishing — Step-by-Step Execution:</strong></p>
+        <div class="point"><span class="point-num">1.</span><span>The attacker identifies a specific individual target (e.g., a company CFO).</span></div>
+        <div class="point"><span class="point-num">2.</span><span>Research is conducted on the target — LinkedIn, social media, company website — to gather personal and professional details.</span></div>
+        <div class="point"><span class="point-num">3.</span><span>A highly personalized, convincing message is crafted, often impersonating a trusted source (e.g., their bank, boss, or colleague).</span></div>
+        <div class="point"><span class="point-num">4.</span><span>The attacker uses this personalized connection to build trust and then uses it to make the target perform an action — click a link, open an attachment, or reveal credentials.</span></div>
+        <div class="point"><span class="point-num">5.</span><span>The victim, believing the message is legitimate, complies — revealing sensitive data or installing malware.</span></div>
+        <div class="self-test">
+          <div class="self-test-label">// Self-Assessment</div>
+          <div class="self-test-btns">
+            <button class="btn-know yes" onclick="markCard(this,'known')">✓ I Know This</button>
+            <button class="btn-know review" onclick="markCard(this,'review')">⚑ Need Review</button>
+            <button class="btn-know no" onclick="markCard(this,'unsure')">✗ Unsure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q41 -->
+  <div class="q-card" data-section="G" data-q="41" style="animation-delay:0.16s">
+    <div class="q-header" onclick="toggleCard(this)">
+      <span class="q-num">Q 41</span>
+      <span class="q-text">List and explain the ELEVEN types of forensic investigations identified in CYB 213.</span>
+      <span class="q-toggle">▾</span>
+    </div>
+    <div class="q-answer">
+      <div class="answer-content">
+        <div class="point"><span class="point-num">1.</span><span><strong>Forensic Accounting/Auditing:</strong> Investigating financial records to detect fraud, embezzlement, or financial crime.</span></div>
+        <div class="point"><span class="point-num">2.</span><span><strong>Computer/Cyber Forensics:</strong> Investigating and analyzing digital data stored on devices — the primary focus of cybercrime investigation.</span></div>
+        <div class="point"><span class="point-num">3.</span><span><strong>Crime Scene Forensics:</strong> Scientific examination of physical crime scenes for evidence.</span></div>
+        <div class="point"><span class="point-num">4.</span><span><strong>Forensic Archaeology:</strong> Using archaeological methods to uncover buried evidence or historical crime sites.</span></div>
+        <div class="point"><span class="point-num">5.</span><span><strong>Forensic Dentistry:</strong> Identifying victims or suspects through dental records and bite marks.</span></div>
+        <div class="point"><span class="point-num">6.</span><span><strong>Forensic Entomology:</strong> Using insects found on a body to estimate time of death.</span></div>
+        <div class="point"><span class="point-num">7.</span><span><strong>Forensic Pathology:</strong> Medical examination of bodies to determine cause and manner of death.</span></div>
+        <div class="point"><span class="point-num">8.</span><span><strong>Forensic Psychology:</strong> Psychological analysis applied to criminal investigations — profiling offenders or assessing mental state.</span></div>
+        <div class="point"><span class="point-num">9.</span><span><strong>Forensic Science:</strong> The broad application of science (biology, chemistry, physics) to criminal investigation.</span></div>
+        <div class="point"><span class="point-num">10.</span><span><strong>Forensic Toxicology:</strong> Analysis of poisons, drugs, and chemicals in bodies or crime scenes.</span></div>
+        <div class="point"><span class="point-num">11.</span><span><strong>Forensic Graphology:</strong> Handwriting analysis to authenticate documents or identify authors of written materials.</span></div>
+        <div class="self-test">
+          <div class="self-test-label">// Self-Assessment</div>
+          <div class="self-test-btns">
+            <button class="btn-know yes" onclick="markCard(this,'known')">✓ I Know This</button>
+            <button class="btn-know review" onclick="markCard(this,'review')">⚑ Need Review</button>
+            <button class="btn-know no" onclick="markCard(this,'unsure')">✗ Unsure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q42 -->
+  <div class="q-card" data-section="G" data-q="42" style="animation-delay:0.18s">
+    <div class="q-header" onclick="toggleCard(this)">
+      <span class="q-num">Q 42</span>
+      <span class="q-text">Explain Electronic Evidence in cyber forensics. What physical storage media and electronic documents are considered electronic evidence?</span>
+      <span class="q-toggle">▾</span>
+    </div>
+    <div class="q-answer">
+      <div class="answer-content">
+        <p><strong>Electronic Evidence Definition:</strong> In cyber forensics, electronic evidence refers to any digital data that is valuable for investigating cybercrimes or legal matters. Forensic experts use their knowledge and techniques to analyze digital artifacts found on seized devices.</p>
+        <p><strong>Physical Storage Media (Electronic Evidence Sources):</strong></p>
+        <div class="point"><span class="point-num">•</span><span>Solid State Drives (SSDs)</span></div>
+        <div class="point"><span class="point-num">•</span><span>Hard Disk Drives (HDDs)</span></div>
+        <div class="point"><span class="point-num">•</span><span>Compact Disc Read-Only Memory (CD-ROMs)</span></div>
+        <div class="point"><span class="point-num">•</span><span>USB Flash Drives</span></div>
+        <p><strong>Electronic Documents (Evidence):</strong></p>
+        <div class="point"><span class="point-num">•</span><span>Emails and attachments</span></div>
+        <div class="point"><span class="point-num">•</span><span>Images and videos</span></div>
+        <div class="point"><span class="point-num">•</span><span>Chat logs and instant messages</span></div>
+        <div class="point"><span class="point-num">•</span><span>Phone call logs and metadata</span></div>
+        <p><strong>Key Challenge:</strong> Data Volatility — crucial evidence can be easily altered or lost if not captured promptly from running systems, especially volatile data in RAM.</p>
+        <div class="self-test">
+          <div class="self-test-label">// Self-Assessment</div>
+          <div class="self-test-btns">
+            <button class="btn-know yes" onclick="markCard(this,'known')">✓ I Know This</button>
+            <button class="btn-know review" onclick="markCard(this,'review')">⚑ Need Review</button>
+            <button class="btn-know no" onclick="markCard(this,'unsure')">✗ Unsure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q43 -->
+  <div class="q-card" data-section="G" data-q="43" style="animation-delay:0.2s">
+    <div class="q-header" onclick="toggleCard(this)">
+      <span class="q-num">Q 43</span>
+      <span class="q-text">Explain the THREE investigation techniques used in computer cybercrime investigation apart from digital forensics. How do they complement digital forensic work?</span>
+      <span class="q-toggle">▾</span>
+    </div>
+    <div class="q-answer">
+      <div class="answer-content">
+        <p>Computer cybercrime investigation involves finding and stopping illegal activities that occur on computers and digital devices. While digital forensics is the primary method, alternative techniques are also employed:</p>
+        <div class="point"><span class="point-num">1.</span><span><strong>Interviewing Witnesses:</strong> Investigators interview individuals who may have observed the crime, had access to affected systems, or can provide context about suspicious behaviour. Witness accounts help interpret technical findings and establish timelines.</span></div>
+        <div class="point"><span class="point-num">2.</span><span><strong>Analyzing Surveillance Camera Footage:</strong> Physical surveillance footage from offices, data centres, or ATMs can corroborate digital evidence — confirming who accessed a terminal at a specific time or identifying suspects physically present at a crime scene.</span></div>
+        <div class="point"><span class="point-num">3.</span><span><strong>Tracing the Flow of Money:</strong> Following financial transactions (bank transfers, cryptocurrency movements, PayPal transactions) links suspects to cybercrimes that have a financial motive. This is especially valuable in online fraud and ransomware investigations.</span></div>
+        <p><strong>Synergy:</strong> These methods work alongside digital forensics by providing law enforcement, government entities, and private cybersecurity firms with multi-source evidence that is harder to dismiss or fabricate.</p>
+        <div class="self-test">
+          <div class="self-test-label">// Self-Assessment</div>
+          <div class="self-test-btns">
+            <button class="btn-know yes" onclick="markCard(this,'known')">✓ I Know This</button>
+            <button class="btn-know review" onclick="markCard(this,'review')">⚑ Need Review</button>
+            <button class="btn-know no" onclick="markCard(this,'unsure')">✗ Unsure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q44 -->
+  <div class="q-card" data-section="G" data-q="44" style="animation-delay:0.22s">
+    <div class="q-header" onclick="toggleCard(this)">
+      <span class="q-num">Q 44</span>
+      <span class="q-text">Explain the remaining TEN cybersecurity threats from CYB 213 not yet discussed: Supply Chain Attacks, AI-Powered Threats, Cloud Security Risks, Mobile Malware, Insider Threats, AI Misuse, Data Breaches, Advanced Phishing, Nation-State Attacks, and Cryptocurrency Threats.</span>
+      <span class="q-toggle">▾</span>
+    </div>
+    <div class="q-answer">
+      <div class="answer-content">
+        <div class="point"><span class="point-num">4.</span><span><strong>Supply Chain Attacks:</strong> Attackers compromise a vendor or supplier in an organization's supply chain to gain indirect access to the target. Example: SolarWinds attack (2020).</span></div>
+        <div class="point"><span class="point-num">5.</span><span><strong>AI-Powered Cyber Threats:</strong> Attackers leverage AI to automate hacking, generate convincing phishing emails at scale, create deepfakes, and discover vulnerabilities faster than human defenders.</span></div>
+        <div class="point"><span class="point-num">6.</span><span><strong>Advanced Persistent Threats (APTs):</strong> Already covered in Q8 — long-term stealthy attacks by sophisticated nation-state or criminal actors.</span></div>
+        <div class="point"><span class="point-num">8.</span><span><strong>Cloud Security Risks:</strong> Misconfigured cloud storage, weak access controls, and shared cloud infrastructure create vulnerabilities that attackers exploit to access sensitive data stored in platforms like AWS or Azure.</span></div>
+        <div class="point"><span class="point-num">9.</span><span><strong>Mobile Malware &amp; Vulnerabilities:</strong> Malicious apps, smishing (SMS phishing), and OS vulnerabilities on smartphones allow attackers to steal data, track location, or intercept communications.</span></div>
+        <div class="point"><span class="point-num">10.</span><span><strong>Insider Threats:</strong> Employees or contractors who misuse authorized access to steal data, sabotage systems, or leak confidential information — intentionally or accidentally.</span></div>
+        <div class="point"><span class="point-num">11.</span><span><strong>AI Misuse:</strong> Using AI tools to generate disinformation, create synthetic identities (deepfakes), break CAPTCHAs, or automate social engineering at unprecedented scale.</span></div>
+        <div class="point"><span class="point-num">12.</span><span><strong>Data Breaches &amp; Privacy Violations:</strong> Unauthorized access to databases exposing millions of personal records — leading to identity theft, regulatory fines, and reputational damage.</span></div>
+        <div class="point"><span class="point-num">13.</span><span><strong>Advanced Phishing Techniques:</strong> Sophisticated phishing leveraging AI personalization, voice cloning (vishing), and deepfake video to deceive even security-aware targets.</span></div>
+        <div class="point"><span class="point-num">14.</span><span><strong>Nation-State Cyber Attacks:</strong> Government-directed attacks for espionage, sabotage, or political disruption against foreign nations — often with massive resources and advanced capabilities.</span></div>
+        <div class="point"><span class="point-num">15.</span><span><strong>Cryptocurrency-Related Threats:</strong> Cryptojacking (using victim's CPU to mine crypto), theft from exchanges, ransomware payments via crypto, and money laundering through blockchain mixers.</span></div>
+        <div class="self-test">
+          <div class="self-test-label">// Self-Assessment</div>
+          <div class="self-test-btns">
+            <button class="btn-know yes" onclick="markCard(this,'known')">✓ I Know This</button>
+            <button class="btn-know review" onclick="markCard(this,'review')">⚑ Need Review</button>
+            <button class="btn-know no" onclick="markCard(this,'unsure')">✗ Unsure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q45 -->
+  <div class="q-card" data-section="G" data-q="45" style="animation-delay:0.24s">
+    <div class="q-header" onclick="toggleCard(this)">
+      <span class="q-num">Q 45</span>
+      <span class="q-text">List the FIVE career opportunities in Cyber Law in Nigeria identified in CYB 213 and explain what each role involves.</span>
+      <span class="q-toggle">▾</span>
+    </div>
+    <div class="q-answer">
+      <div class="answer-content">
+        <div class="point"><span class="point-num">1.</span><span><strong>Cybersecurity Lawyer:</strong> A legal professional who specializes in cyber law — advising organizations on compliance, handling cybercrime prosecutions, and representing clients in cases involving data breaches, IP theft, or cybercrime charges.</span></div>
+        <div class="point"><span class="point-num">2.</span><span><strong>Cybercrime Investigator:</strong> An officer or private professional who investigates cybercrime incidents — collecting digital evidence, tracing criminal activity, and working with law enforcement agencies like the EFCC or Nigerian Police Cybercrime Unit.</span></div>
+        <div class="point"><span class="point-num">3.</span><span><strong>Cybersecurity Consultant:</strong> An expert who assesses organizations' security posture, identifies vulnerabilities, and recommends strategies to strengthen defences against cyber threats — often working independently or with cybersecurity firms.</span></div>
+        <div class="point"><span class="point-num">4.</span><span><strong>Cyber Law Researcher:</strong> An academic or policy professional who studies emerging cyber threats, analyses existing legislation, and recommends legal reforms to keep Nigeria's cyber law framework current and effective.</span></div>
+        <div class="point"><span class="point-num">5.</span><span><strong>Cybersecurity Compliance Officer:</strong> Ensures that organizations adhere to relevant cyber laws, regulations, and industry standards (such as the Nigeria Data Protection Regulation — NDPR), reducing legal and regulatory risk.</span></div>
+        <div class="self-test">
+          <div class="self-test-label">// Self-Assessment</div>
+          <div class="self-test-btns">
+            <button class="btn-know yes" onclick="markCard(this,'known')">✓ I Know This</button>
+            <button class="btn-know review" onclick="markCard(this,'review')">⚑ Need Review</button>
+            <button class="btn-know no" onclick="markCard(this,'unsure')">✗ Unsure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q46 -->
+  <div class="q-card" data-section="G" data-q="46" style="animation-delay:0.26s">
+    <div class="q-header" onclick="toggleCard(this)">
+      <span class="q-num">Q 46</span>
+      <span class="q-text">Explain the FIVE general areas of Cyber Law application identified in CYB 213 with examples for each.</span>
+      <span class="q-toggle">▾</span>
+    </div>
+    <div class="q-answer">
+      <div class="answer-content">
+        <p>Cyber law covers a wide range of legal issues related to the internet, technology, and digital communication. General areas of application include:</p>
+        <div class="point"><span class="point-num">a.</span><span><strong>Privacy Protection:</strong> Laws governing how personal data is collected, stored, and shared. Example: Nigeria's NDPR requiring companies to get consent before collecting user data.</span></div>
+        <div class="point"><span class="point-num">b.</span><span><strong>Cyber Security:</strong> Legal requirements for organizations to implement security measures. Example: Financial institutions being mandated to use encryption and MFA for customer accounts.</span></div>
+        <div class="point"><span class="point-num">c.</span><span><strong>Intellectual Property Rights:</strong> Protection of digital creative works, software, and innovations. Example: Prosecuting a developer who copies another app's proprietary code without authorization.</span></div>
+        <div class="point"><span class="point-num">d.</span><span><strong>Online Harassment:</strong> Laws addressing cyberbullying, stalking, and threatening behaviour online. Example: Arresting an individual under the Cybercrimes Act 2015 for sending threatening messages via social media.</span></div>
+        <div class="point"><span class="point-num">e.</span><span><strong>E-Commerce Defamation:</strong> Legal protection against false statements made in online commercial contexts that damage a business's reputation. Example: A business suing a competitor for posting false reviews to damage their brand online.</span></div>
+        <div class="self-test">
+          <div class="self-test-label">// Self-Assessment</div>
+          <div class="self-test-btns">
+            <button class="btn-know yes" onclick="markCard(this,'known')">✓ I Know This</button>
+            <button class="btn-know review" onclick="markCard(this,'review')">⚑ Need Review</button>
+            <button class="btn-know no" onclick="markCard(this,'unsure')">✗ Unsure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q47 -->
+  <div class="q-card" data-section="G" data-q="47" style="animation-delay:0.28s">
+    <div class="q-header" onclick="toggleCard(this)">
+      <span class="q-num">Q 47</span>
+      <span class="q-text">Using the Cybercrimes Act 2015 (with 2024 amendment), outline in tabular/structured format the different cybercrime offences, their penalties (fines and imprisonment).</span>
+      <span class="q-toggle">▾</span>
+    </div>
+    <div class="q-answer">
+      <div class="answer-content">
+        <p>The Cybercrimes (Prohibition, Prevention) Act 2015, amended in 2024, describes penalties for different cybercrimes ranging from fines to imprisonment. Key offences include:</p>
+        <div class="point"><span class="point-num">Offence</span><span><strong>Cyberstalking:</strong> Using digital platforms to harass, intimidate, or threaten another person. Penalty: Fine and/or imprisonment up to 3 years (aggravated cases up to 5 years).</span></div>
+        <div class="point"><span class="point-num">Offence</span><span><strong>Cyberbullying:</strong> Using internet or devices to bully, humiliate, or intimidate individuals. Penalty: Fine and/or imprisonment depending on severity.</span></div>
+        <div class="point"><span class="point-num">Offence</span><span><strong>Identity Theft:</strong> Fraudulently using another person's identity online. Penalty: Fine of up to ₦7 million and/or imprisonment up to 7 years.</span></div>
+        <div class="point"><span class="point-num">Offence</span><span><strong>Computer Fraud:</strong> Using computers to perpetrate financial fraud. Penalty: Fine and/or imprisonment up to 7 years.</span></div>
+        <div class="point"><span class="point-num">Offence</span><span><strong>Cyber Terrorism:</strong> Using digital means to cause terror or threaten national security. Penalty: Life imprisonment in extreme cases.</span></div>
+        <div class="point"><span class="point-num">Offence</span><span><strong>Unauthorized System Access (Hacking):</strong> Breaking into computer systems without permission. Penalty: Fine and/or imprisonment up to 3 years (more for critical infrastructure).</span></div>
+        <div class="point"><span class="point-num">Offence</span><span><strong>Distribution of Racist/Xenophobic Content:</strong> Spreading hate content online. Penalty: Fine and/or imprisonment up to 5 years.</span></div>
+        <div class="point"><span class="point-num">Offence</span><span><strong>Child Pornography Online:</strong> Producing or sharing CSAM. Penalty: Fine of up to ₦20 million and/or imprisonment up to 10 years.</span></div>
+        <p><em>Note: The 2024 amendment updated several penalty thresholds and added provisions for emerging crimes not covered in the original 2015 Act.</em></p>
+        <div class="self-test">
+          <div class="self-test-label">// Self-Assessment</div>
+          <div class="self-test-btns">
+            <button class="btn-know yes" onclick="markCard(this,'known')">✓ I Know This</button>
+            <button class="btn-know review" onclick="markCard(this,'review')">⚑ Need Review</button>
+            <button class="btn-know no" onclick="markCard(this,'unsure')">✗ Unsure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q48 -->
+  <div class="q-card" data-section="G" data-q="48" style="animation-delay:0.3s">
+    <div class="q-header" onclick="toggleCard(this)">
+      <span class="q-num">Q 48</span>
+      <span class="q-text">Describe how to use Maltego for cybercrime investigation. Walk through the steps from installation to analyzing results.</span>
+      <span class="q-toggle">▾</span>
+    </div>
+    <div class="q-answer">
+      <div class="answer-content">
+        <p><strong>Maltego</strong> is an open-source intelligence and forensic-free tool for cybercrime investigation. It assists in visualizing relationships between entities such as people, phone numbers, email addresses, and social media accounts for easy online interaction tracking.</p>
+        <p><strong>How to Use Maltego — Step by Step:</strong></p>
+        <div class="point"><span class="point-num">1.</span><span><strong>Download and Install:</strong> Download Maltego from the official website and install it on the investigation machine.</span></div>
+        <div class="point"><span class="point-num">2.</span><span><strong>Create Account:</strong> Register for a Maltego account (Community Edition is free) to gain access to the transform hub.</span></div>
+        <div class="point"><span class="point-num">3.</span><span><strong>Choose Transform:</strong> Select the appropriate data transforms — these are automated scripts that query data sources (social media, DNS, WHOIS, etc.) to find related entities.</span></div>
+        <div class="point"><span class="point-num">4.</span><span><strong>Search for Account/Profile:</strong> Enter the target identifier (email, username, phone number, domain) to start building the entity graph.</span></div>
+        <div class="point"><span class="point-num">5.</span><span><strong>Run the Transform:</strong> Execute the selected transforms — Maltego queries its data sources and automatically maps relationships between entities, visualizing connections as a network graph.</span></div>
+        <div class="point"><span class="point-num">6.</span><span><strong>Analyze Result:</strong> Examine the generated relationship map to identify connections, patterns, aliases, associated accounts, or network collaborators relevant to the investigation.</span></div>
+        <div class="self-test">
+          <div class="self-test-label">// Self-Assessment</div>
+          <div class="self-test-btns">
+            <button class="btn-know yes" onclick="markCard(this,'known')">✓ I Know This</button>
+            <button class="btn-know review" onclick="markCard(this,'review')">⚑ Need Review</button>
+            <button class="btn-know no" onclick="markCard(this,'unsure')">✗ Unsure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q49 -->
+  <div class="q-card" data-section="G" data-q="49" style="animation-delay:0.32s">
+    <div class="q-header" onclick="toggleCard(this)">
+      <span class="q-num">Q 49</span>
+      <span class="q-text">Differentiate between the different types of forensic investigations. How does Computer/Cyber Forensics differ from all other forensic types?</span>
+      <span class="q-toggle">▾</span>
+    </div>
+    <div class="q-answer">
+      <div class="answer-content">
+        <p><strong>Forensic Investigation (General):</strong> Refers to the scientific technique used to solve crimes. It involves gathering and analyzing physical evidence related to a crime to determine a suspect. The term covers both traditional and digital forensics.</p>
+        <p><strong>Network Forensics:</strong> A subset of digital forensics that focuses specifically on examining network traffic and data passing through networks to identify potential malicious activities — monitoring packets and logs.</p>
+        <p><strong>Digital/Computer Forensics:</strong> Involves investigating and analyzing data stored on digital devices. It may include recovering deleted files, examining data details, investigating network traffic logs. Special software like EnCase, FTK, and Autopsy is used.</p>
+        <p><strong>Key Differentiators — Computer/Cyber Forensics vs. Others:</strong></p>
+        <div class="point"><span class="point-num">1.</span><span><strong>Intangible Evidence:</strong> Unlike crime scene, dental, or pathology forensics (which deal with physical evidence), computer forensics deals entirely with intangible digital artifacts.</span></div>
+        <div class="point"><span class="point-num">2.</span><span><strong>Volatility:</strong> Digital evidence can be instantly and irreversibly altered or deleted — a challenge not present in physical forensics where evidence degrades slowly.</span></div>
+        <div class="point"><span class="point-num">3.</span><span><strong>Cross-Jurisdictional:</strong> Digital evidence easily crosses borders, requiring international cooperation — unlike most physical forensics which remain local.</span></div>
+        <div class="point"><span class="point-num">4.</span><span><strong>Specialized Tools Required:</strong> Computer forensics requires dedicated software tools (Autopsy, FTK, Volatility) whereas other forensic disciplines use physical instruments (microscopes, chemical reagents).</span></div>
+        <div class="self-test">
+          <div class="self-test-label">// Self-Assessment</div>
+          <div class="self-test-btns">
+            <button class="btn-know yes" onclick="markCard(this,'known')">✓ I Know This</button>
+            <button class="btn-know review" onclick="markCard(this,'review')">⚑ Need Review</button>
+            <button class="btn-know no" onclick="markCard(this,'unsure')">✗ Unsure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q50 -->
+  <div class="q-card" data-section="G" data-q="50" style="animation-delay:0.34s">
+    <div class="q-header" onclick="toggleCard(this)">
+      <span class="q-num">Q 50</span>
+      <span class="q-text">Summarize and integrate all FIVE sections of CYB 213. How do cybercrime definitions, threats, defences, investigation techniques, and cyber law all interconnect to form a complete cybersecurity framework?</span>
+      <span class="q-toggle">▾</span>
+    </div>
+    <div class="q-answer">
+      <div class="answer-content">
+        <p>CYB 213 presents an integrated cybersecurity framework built across five pillars that are deeply interconnected:</p>
+        <div class="point"><span class="point-num">1. Foundation</span><span><strong>Definitions, Causes &amp; Types (Section A):</strong> Understanding what cybercrime is — its definitions, causes (unemployment, lack of strong laws), categories (property, individual, government), and system targets (virus, worm, Trojan) — forms the intellectual foundation for everything that follows. You cannot defend against what you do not understand.</span></div>
+        <div class="point"><span class="point-num">2. Threats</span><span><strong>Cybersecurity Threats (Section B):</strong> The 15 threats (ransomware, botnets, phishing, APTs, zero-days, etc.) define the adversary landscape. Understanding attack techniques — malware stages, botnet mobilization, phishing variants — informs what defences are needed.</span></div>
+        <div class="point"><span class="point-num">3. Defence</span><span><strong>Cyber Defence &amp; NCI (Section C):</strong> Defence-in-Depth provides the layered security strategy responding to the identified threats. NCI protection scales this to national level — ensuring critical infrastructure survives even sophisticated attacks.</span></div>
+        <div class="point"><span class="point-num">4. Response</span><span><strong>Investigation &amp; Forensics (Section D):</strong> When defences fail, the cyber kill chain and forensic investigation tools (Maltego, Autopsy, digital footprint tracking) enable attribution, evidence collection, and prosecution. Investigation closes the loop from crime to accountability.</span></div>
+        <div class="point"><span class="point-num">5. Accountability</span><span><strong>Evidence &amp; Cyber Law (Section E):</strong> Digital evidence (persistent, volatile), ITSEC evaluation criteria, and Nigeria's Cybercrimes Act 2015 provide the legal framework that gives investigation its prosecutorial power. Without law, evidence has no teeth. The CAC ensures continuous policy evolution to keep pace with emerging threats.</span></div>
+        <p><strong>Integration:</strong> The cycle is continuous — new crimes (threats) → defences adapt → incidents investigated → evidence gathered → laws enforce accountability → laws evolve → new crimes emerge again. CYB 213 prepares cybersecurity professionals to operate effectively at every node of this cycle.</p>
+        <div class="self-test">
+          <div class="self-test-label">// Self-Assessment</div>
+          <div class="self-test-btns">
+            <button class="btn-know yes" onclick="markCard(this,'known')">✓ I Know This</button>
+            <button class="btn-know review" onclick="markCard(this,'review')">⚑ Need Review</button>
+            <button class="btn-know no" onclick="markCard(this,'unsure')">✗ Unsure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<div id="toast"></div>
+
+<script>
+  const scores = {};
+
+  function toggleCard(header) {
+    const card = header.closest('.q-card');
+    card.classList.toggle('open');
+  }
+
+  function expandAll() {
+    document.querySelectorAll('.q-card:not(.hidden)').forEach(c => c.classList.add('open'));
+  }
+
+  function collapseAll() {
+    document.querySelectorAll('.q-card').forEach(c => c.classList.remove('open'));
+  }
+
+  function markCard(btn, type) {
+    const card = btn.closest('.q-card');
+    const qNum = card.dataset.q;
+    const btns = card.querySelectorAll('.btn-know');
+    btns.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    const prev = scores[qNum];
+    scores[qNum] = type;
+
+    card.classList.remove('answered-correct','answered-wrong');
+    if(type === 'known') card.classList.add('answered-correct');
+    if(type === 'unsure') card.classList.add('answered-wrong');
+
+    updateStats();
+    showToast(type);
+  }
+
+  function updateStats() {
+    const known = Object.values(scores).filter(v=>v==='known').length;
+    const review = Object.values(scores).filter(v=>v==='review').length;
+    const unsure = Object.values(scores).filter(v=>v==='unsure').length;
+    const total = Object.keys(scores).length;
+
+    document.getElementById('stat-known').textContent = known;
+    document.getElementById('stat-review').textContent = review;
+    document.getElementById('stat-unsure').textContent = unsure;
+    document.getElementById('progress-bar').style.width = (total/50*100)+'%';
+  }
+
+  function showToast(type) {
+    const msgs = {
+      known: '✓ Marked as Known',
+      review: '⚑ Added to Review List',
+      unsure: '✗ Marked for Further Study'
+    };
+    const toast = document.getElementById('toast');
+    toast.textContent = msgs[type];
+    toast.style.borderColor = type==='known'?'var(--correct)':type==='review'?'var(--accent3)':'var(--wrong)';
+    toast.style.color = type==='known'?'var(--correct)':type==='review'?'var(--accent3)':'var(--wrong)';
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2000);
+  }
+
+  function filterSection(section, clickedBtn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    clickedBtn.classList.add('active');
+
+    document.querySelectorAll('.q-card').forEach(c => {
+      if(section === 'all') {
+        c.classList.remove('hidden');
+      } else if(section === 'review') {
+        const qNum = c.dataset.q;
+        if(scores[qNum] === 'review') c.classList.remove('hidden');
+        else c.classList.add('hidden');
+      } else {
+        if(c.dataset.section === section) c.classList.remove('hidden');
+        else c.classList.add('hidden');
+      }
+    });
+
+    document.querySelectorAll('.section-header').forEach(h => {
+      if(section === 'all') {
+        h.classList.remove('hidden');
+      } else if(section === 'review') {
+        h.classList.add('hidden');
+      } else {
+        if(h.dataset.section === section) h.classList.remove('hidden');
+        else h.classList.add('hidden');
+      }
+    });
+  }
+
+  function resetScores() {
+    Object.keys(scores).forEach(k => delete scores[k]);
+    document.querySelectorAll('.q-card').forEach(c => {
+      c.classList.remove('answered-correct','answered-wrong');
+      c.querySelectorAll('.btn-know').forEach(b => b.classList.remove('active'));
+    });
+    updateStats();
+    showToast('review');
+  }
+</script>
+</body>
+</html>
